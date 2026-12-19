@@ -151,3 +151,20 @@ input:focus,select:focus,textarea:focus{border-color:#12808a;box-shadow:0 0 0 4p
   .market-hero::after,.swap-orb{animation:none}
   .balance-bar .mine,.balance-bar .theirs{transition:none}
 }
+
+/* Auth + splash: first screen must carry the identity too */
+.splash{background:linear-gradient(160deg,#0e6a72,#083f4d 60%,#062e3a);color:#ffe3d9}
+.auth-wrap{background:var(--sand)}
+.auth-brand-panel{
+  background:
+    radial-gradient(circle at 88% -10%,rgba(255,138,107,.4),transparent 45%),
+    radial-gradient(circle at 4% 115%,rgba(42,125,132,.55),transparent 50%),
+    linear-gradient(150deg,#0e6a72,#083f4d 60%,#062e3a)!important;
+  border-radius:0 0 38px 38px;box-shadow:0 18px 40px rgba(6,46,58,.26);color:#fffdf8;
+}
+.auth-brand-panel h1{color:#fffdf8!important}
+.auth-brand-panel p.tag{color:#ffe3d9!important}
+.auth-kicker{background:rgba(255,227,217,.16)!important;border:1px solid rgba(255,227,217,.35);color:#ffe3d9!important}
+.auth-benefits span{background:rgba(255,253,248,.14)!important;color:#fffdf8!important;border:1px solid rgba(255,227,217,.3)}
+.auth-form-panel{background:linear-gradient(180deg,var(--sand),#fbf4e7)}
+#auth-form button[type="submit"],.auth-form-panel .btn.gold{background:linear-gradient(135deg,#ff8a6b,#f0644f)!important;color:#fff!important;box-shadow:0 9px 22px rgba(240,100,79,.35)}
