@@ -1,0 +1,69 @@
+name: iOS native build
+on:
+  workflow_dispatch:
+    inputs:
+      signed:
+        description: Build signed IPA (requires signing secrets)
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ['index.html','identity-v4.css','identity-v6.css','theme-v3.css','capacitor.config.json','native/ci/native-ios.yml']
+jobs:
+  build-unsigned:
+    if: ${{ !inputs.signed }}
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Install Capacitor
+        run: npm install
+      - name: Build web assets
+        run: npm run build:web
+      - name: Add iOS platform
+        run: |
+          npx cap add ios || true
+          npx cap sync ios
+      - name: Arabic permission descriptions
+        run: |
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string بادلني يستخدم الكاميرا لتصوير الغرض الذي تعرضه للمبادلة" ios/App/App/Info.plist || /usr/libexec/PlistBuddy -c "Set :NSCameraUsageDescription بادلني يستخدم الكاميرا لتصوير الغرض الذي تعرضه للمبادلة" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string بادلني يستخدم مكتبة الصور لاختيار صورة الغرض الذي تعرضه للمبادلة" ios/App/App/Info.plist || /usr/libexec/PlistBuddy -c "Set :NSPhotoLibraryUsageDescription بادلني يستخدم مكتبة الصور لاختيار صورة الغرض الذي تعرضه للمبادلة" ios/App/App/Info.plist
+      - name: Build unsigned simulator app
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: badilni-ios-simulator-build
+          path: build/Build/Products/Debug-iphonesimulator/App.app
+  build-signed:
+    if: ${{ inputs.signed }}
+    runs-on: macos-26
+    env:
+      APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+      APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+      APPLE_PROVISIONING_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require signing secrets
+        run: |
+          test -n "$APPLE_CERTIFICATE_BASE64" || { echo "Missing APPLE_CERTIFICATE_BASE64 secret"; exit 1; }
+          test -n "$APPLE_PROVISIONING_PROFILE_BASE64" || { echo "Missing APPLE_PROVISIONING_PROFILE_BASE64 secret"; exit 1; }
+          test -n "$APPLE_TEAM_ID" || { echo "Missing APPLE_TEAM_ID secret"; exit 1; }
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm install && npm run build:web && (npx cap add ios || true) && npx cap sync ios
+      - name: Import signing assets
+        run: |
+          echo "$APPLE_CERTIFICATE_BASE64" | base64 --decode > /tmp/cert.p12
+          security create-keychain -p actions build.keychain
+          security import /tmp/cert.p12 -k build.keychain -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k actions build.keychain
+          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          echo "$APPLE_PROVISIONING_PROFILE_BASE64" | base64 --decode > ~/Library/MobileDevice/Provisioning\ Profiles/badilni.mobileprovision
+      - name: Archive
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -archivePath build/App.xcarchive DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Manual archive
+      - uses: actions/upload-artifact@v4
+        with: {name: badilni-ios-archive, path: build/App.xcarchive}

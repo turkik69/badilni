@@ -246,12 +246,13 @@
   .intro-card{background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:20px;}
   .intro-card p{font-size:13.5px; color:var(--ink); line-height:1.85; margin:0;}
 </style>
-<link rel="manifest" href="manifest.webmanifest?v=5.9.0">
+<link rel="manifest" href="manifest.webmanifest?v=6.0.0">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="stylesheet" href="theme-v3.css?v=5.9.0">
-<link rel="stylesheet" href="identity-v4.css?v=5.9.0">
-<script src="push.js?v=5.9.0"></script>
+<link rel="stylesheet" href="theme-v3.css?v=6.0.0">
+<link rel="stylesheet" href="identity-v4.css?v=6.0.0">
+<link rel="stylesheet" href="identity-v6.css?v=6.0.0">
+<script src="push.js?v=6.0.0"></script>
 </head>
 <body>
 <div id="frame"></div>
@@ -281,14 +282,14 @@ const TAB_ICONS = {
   star: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAhLklEQVR4nO2deaxlx1ngf1/VOffed9/Sq7sdtx3bSRxniN3OQrwbt5NYJMOiUaB7NDOQDTNEKJEGEiAL6HULjZAYDcyIEBwwOBNNhlE/BokEJJAJ3U4wTjDeErsTJ8Tx0t12d7uXt93tnKpv/qhz7j13eUvv7z3fkt59Z/3qq/Or+uqr5dQRzmFQVWH/bsuOPU4EbR9/9jNXkpjrfDO5GZFrsXKVb7nLjLXbfOoUQcKFfRIzuYNOLrI/QE5HxID7tB3TIiIXj187QvqDateV7S2P2kjEO3/Ixvawd+45rzxTiuw3IvFPyds/93xBhLB/0rJjtxORhWI67SDnQoiqCkwZkV0uP9Y68Fu3xOi7fervRrjBRHaC2IBXcB6cxyUOLWrQlawCkj5wS2SGHjmdnLgY/J4b+zYXj79P9MA4e4WGyKPYEFlBjIARfOJInJ9Rx5MSywPGyd+XbvrDhzsid1qY8sVCdqbhrDOA7puM5K49KYB+61NbKcc/7b3/kBG5hZEStFJopqRpqiA+3KQCyKu15Pfq41UVURVEFVBVE1sj5UoEJYubb5GoPhxHcn+90fzy+C1/egRg3747o7vuejBdIPZlhTPOAKqTBnariKg+8fEtvlz9ZeAjZqS0lVZKWmsq4BARVI0IxUphUGHv2lnzJX/BONq3q4h6r6oodqxaEmIhqadHBO5ttPRz47fdezRY390isscvoMmi4YwygOpem5v79OlPf1jE/LYZK1/GbJM0cU5RMSKmmMQhfJYNvyOmcK16r6ClyNryaExjvnUYld8aufnePwvnd1qRKbegsAXCaWUAVQR2GpEpp09++m2MxL9Lyb6LeoJrpSmKbZv1YuKG8M8Kftd9XhXUxbGNyiMxLk2/Ojvb+PUNd37hMd2707JrystignuCWe6FOjlpAESmXPrtT9/jR6L9ROZdbrqeumaqgkRD+OcXPgoiiIhErcTp7Ew9tca8a3S0sn/un/7zPbJryqHaZrWcsCwLoDppRPZ43TcZ+S3us2a09Es618Sn3okRGx7sAKWH8M8p/O67w6/36iJrbHWsRH0++fw3G8989K67Hkx1ctLInqX9giUzQBv+tz65wUfRV0y1dJubbjhQIxIaIkP4Fwd++5+qIuLHx8u2UW891Hxl/qfW/+T/OZmzWzBClqgC2vC//skNPor+zoyWb3On6qkIdgh/UJwXHj6AiIiAnZ6pp5WR+LbSpurfnfr6f9wgsscvVR0saAFCMw94eGa9Xz/6t2ak9A43XUvFmChXYAj/4sMvaAkKXjVdN1GO6vXWI61p3rPu4ctPASxUHQzMHaFteUBgt7qx6t+Y0fIQfm9YgfABjEg0PdNIR6qld5gx/Rt271HefEBCC64/LGAedluRKZc++al77brKze7k/BB+16mVCT8/YkSi6elGOj5eunn6ax+8V3ZNOfZP2kE69OWKvJMnffyTH7IbR//MT9dTYAh/YJwrD37XtpCOj5ejUydqH95w1xfv1707rezq7izqygBtp+/bv3GDL5UfwvmKJm7o7Q+Mc4XDD+pqHBtvjDRqLXfbxjvuf7K3ZdBTBRwQ1UnjvPmsKdlRTRxD+IPiXMnwO0EEaSWOcmxHrdfPBsf+QFehb2eAYPqnnPtW8+ft+pHb3UwjFRl28vTHudLhd+8bETsz20wn1pVvn/na8z8vMuXCcHIIkikWcsV3PrXRq30KY7bScgqYIfzVC78g30eREfV6pBqn13HjF0+AIIJmFmDKiIj6RD5mJkYu1VbqGMJfK/ABTCtxrjpRuvRUw3wszCjaG8Z2QukXZh/91U3V8sh3xchGnzhkOLAz+L5VBb99N6qqcWTwTk+oa75pfMefHwcwoc2PVkul99nxyibfcn4If23Bh7ZD6MfG401eSu8TQdk/aQ1hRpKImntIUsUMzf7CQlcn/PyhiQhp4lXU36OKsAMfnMAnP30z5egh12wBw5k8g4Wubvid4H2lHNFI/G3r7vhf3zAATribamxU8V2ShvDXGHxFwZcqkdHU3w1gVCcN3t1NMwVE+hUbwl84jl4xKxt++CfiWg7gbp2cNFJ79ONXlqLSU8aYMeecvrpm72oWp3T2u0SsMfiA96qRFfHKnEvT60xMfIMt2zHn0lcffCyYONte+/DDxCEkdarl2Ixh5QYjsbyF2AL4Vw18ETStYSfeSHTpO9F0vsf3XZvw20HwpdhgMG8x4K/HeToTBtY4/PxSVewlNxNdcjOYKOjxaoAfDohzCp7rjTq9Gq/td7ReFfB9iiltwExcg1S2YCeuBdcIPvCCcfSIWa3ws+C9gujVBpFLNfUAsrAuawW+Bsi+iVl3DRJPAGA3vhX1CXS9qrh24aMiifN49FITWbvNJ46ulzrWKvw8CERb7mjv2g3XI9EoaPoqgA8iKq3EE1uzzaSp01fPK9oCvoWUL0HG39A+J5UtmLGr8K7ZVQ30i1n98HMZIpCkqqbrFe01DZ+QatfEbtiO2Aqoz2QJdsutoAu/W7mW4OdBRGWBWcFrED4KeDAl7CW3dQ5nJd5u2I4pbQCf0jtXdi3Cz+8zr4qSj2alv4WMXIapbguHxQAC6pF4AjNxDeq7q4G1DB/6JoWuUfgAGNS1iDb/aNbu933X2M3v6BGztuFDVwZYy/ABnyLRaAdy0cpnNaHdcAOmshVca+GHtmbgB9PfNfa/ZuFjwDUxY1ci5Uuy64rGL6sGbBm7/kdCa6B9fi3C7wTTTorSlcBlKb0a4OdpUke05basfl9ICNiNbyOsbqMMlNOr56qE39k3nd2eBK8Z+ATPvrQOs2F72B/U1s+OmYlrkJEt4JvQGR7p0XANwM9wm07JPw2lVw18BTGoa2A3vgWJxwnO36DOHgF1iK0Qbb4Jdc3gG6xF+IVg1m7J186OSJ+HPzhkfQIb34aYEnjXo+EagV/YHNgMXHB/1cEX1LeQylZM3vW7SFdvuzUwdgWmejn4FtqeI7P24MOAZuCC+6sOPqgI6hpEm2/Mun4dSy6LpA4kwm7YjvdZNbAm4QfLbwac6d9fjfAB8IgpYTa9NTu6jEXRMgsRbbm1PUI4UEVWM/xOMEsqvWrhC5q1/e3oFeHoQkMfXcGAKqZ6GXb89cEZHLCQyuqGn7HSpXyAVQtfs4kfCfaSW0B6u36XCuFau/GtUJgoUtBydcMv/BoGdXr03bhC4bfBhMXHtXhcHRJVsRuuzw6dxqq4maWINr41zBpq+w5ZHNli54OrlIXgh2e8IuArgAcRjLZOgdhB17V3zgt8MSFeMWGWLjbbt13HQ5Cw3f7Lai6fgqagDtV8Ow06p/PYiTdhKlvo7/pdKoSuYTOyhWj9m9F0LsjUtBBnCprQ9hFEsjxhOnpiwp8IiEWLaaM/ncqFgq8gEZrWibR2CFwdqWzNrit2lJyvkq9oMkduagelWfJMqQV18h3vwUShYyfTsqssZsO8duvt2c0OGLhI1pIhuuQm0pNPQVRFBowgAmgyi7pWUdHCJVl6fdo52JVeH/S11YWVOCv4AyyLWHzjGG7+ENLY/1MaesCqyMg2sOV2rj738MlM8yh264+BiVCfINjCdQJ4pHo5YkcYGNSDHUEqlww+n0uKRjgH38RA09qi5339COrqhTEEup9DWsPNv5BZruIJF15M8SnNQw+gyWxmjft9nLOCr5kEMaAON38Q33gFMNnyb2LRtIbO/xBTuRRK61D1DHaczrLOF4um8/j5Fyld84v91c8KDBItUjoBO371kjKizW8ffEId80/9j/MIP7OPYtF0Djf3YqjSJLwLEVEwC6jD1V5A0vVIeWvInV3z5M6Fw6eoGNLjj+BnnyV+/Qew698c6lbJHasuu79wWNKxOyefRGJAhdpzeonzXTI0XG9i0uNPUvvuH+Ebx5BojHMHv6OXigX1+NphXP3lEHcGH0Aa+36yy2YFBzGYJqlsRUrrMqUdqAyAO0iPheBniVKCOfItUE981b8nuvSd2Wm/zPb6KgyFtDUP/i31792PGAum1G1tz7rkB6dXMWgyi6sdDD5XbmE6dXtWBfTKEQuaorWDkEyHutaMoDjOCXzIHkYMAq1n/zd+9gfEr/u5UO+rWxVVw2mFLE2a1qg/cx+tl/YHJ1Y4x/AJHr5r4eovhbo+L/X4glsQNqLuXQrmLDRlNJkJuae8CSlvzMxHlhEKLxScFvyeayQaJz36T2j9CPEbPoCpXrG2MkGWFjf3PPXv3kt66plgWdUNeGRnAV8sqOLqr+Dqh8E1s6amMGgOJIA09v1Eu2k4MLLcYmgKtoKUN2evVJm20F6Vlwc/P1XwQVwNbJnS1f8p9OB1tQxWY+jon7z8NWrfux9Na8Gp7H0H4Yzha7ta0dYMrnYEn0xnx7JWSU9HWnEvGujQ5fvF6kKiMDxaOwi2ipS3QDyW6d3jKPbIWVYPX5bB8Cmt7/8p0fxB4it/Jmu6rEK/INdZPY1nv0Tzha+AxKFpejbwiwVVLCChVVU/gmscz45HtH2BheBncqIlS36XMgJkTcb0OYjHoLQJiceyy3IfodCRtBz47cT5kChjSA7+NX7uh5Su/UjWHbuKMkFe37emqT39P0lOPIFE49m5nqb1kvCLhSR7tkXwjaP4xklUXbsDrHPPwiW/Xf3W/+Hf9nt1A+FD0T/QvGUAoQlT3hCGTzMfQfF0fxeWAXJ65Rf2s/4CKW+k9IYPY9f/SJYJFuqDXwkhK3FiSE8+Rf27f4SrH8uGlQe8drZs+HmhCl68JvP45iv45gnwLjT1Bt1bKO7d7kLBB+jOAMuBXxQn4XieOFsJjmI8ljVtlOL7d71yFoSfx1FsKl79H4hf8+7s5Aq0BgWdWgf/lvr3v5BZs7i/1MMy4SthLMGAT/HJLL7xCtqaIXSjWzTrOe0Tvgz4oQrouWlp+L3CtGN6XANfOwhSQkrrgqdrs+5Y9XTPyFkMfr5RaCr+4Iv42R9Qev37V15TsdjE+959JC8/iETjWbJOF37RzIO6Jto8iW+e6HRJiwGirG//zOFDoRm4fPgDnJH8gEgQqSnaOIo2jwfzF0+EasKUsrh8QU73PP2uOArbEk+QHvlHfO0lytf8AmZ0hTQVe5p4bvp7SGkd6gf0mcAA+HlJl05B0gTfnEFbp/Ct6c6chEJXsQ6czn168BWQ+j+8V88efhahFq/OwKoLckwJ4nEkHkNsNTONxczQ35jsk49FXQ2xFcqv+7nwokeXg3ohQyfe5OWvUf/+/WhaR6LRbLWRhW7RQkpNpnaYv6DpPNqawSczaFKjY10Lcza0h0VR+OnAz12t+lffqwMFnhX8XjlCcAqzKsCUkGgUicZCs8iUOnEUrcOg1oQY8AmqCaVt76V05U46k1ouVCbI4lJP49k/p/nCl8M0chMXhn2LlxeeZdtTJzSr0xqazKHJNJo2wnOicE3bQhRFnX3Jz3+k9tX3Fsn2K1w8d0bwuwxOpmxmGSBYAlsJVUU0ithyu5mTZ4huc6fkkzs0mSXacD3lN/4SUl6fnT/fmSDo4ZsnqX/nD0mPP46UJrJkFTNvpouYdjWn6kKd7mpoazrU6a5FqMelkzn6/IZiqT138AGk9tX3dEs8b/CLl3VKa7AMnrz5hImRPEPYMphytphj7ivkGShc75Np7MQbqW7/TGiCns7UrzMJqqAp84/vJj31HaS0PphvpaeJqqGJljZQ38Anc5DWwvoDuZUoWIM2ukFzL9qHzy18oHsw6MLBzxXOt232HHwwi66Btk5lM7niYBVsOcztN2XExJ0+blPGVDYXmlsXwAKYOMRpK4BkjaE0zApyLdTVUdeAtIH6ZmYZyHSTrKcufxZLzLri/MGHYga4oPC7dKddsoHc2w0lKpQ2TVqQzISrVBCxqInBlsA3sW/44GBdzksIcdiNN+Ce+8v2yBu+BT5FcZ319kTQLuC+5zlcTPhBRtR704WD352IQfI7zzGYSgGMKIhHtQnJPGpKoZcQLkznUD5jeP11aNpAtIlpWyNQoqyW0vbau5JXW13h4pb8fDdaqfBNuzoVVBXnPM4pqVNaqeIU6vNzjL7mRibKm7hwvYPZYhKVzUzba5k/9DCV0XGsOEqRYEWIMlfEtteYCOnK095v/YrhQsDvnI86tywMrX3FOYafz+bNZ1RD8Iedh2biaLY8SRq201RxPoBv97c3mmx8zV0gBvVpZinOf1D1iImoXv4ujn5/H02tZs0/CYZAILJCKRZiC6VYKEcGm/XqKiG/diMsPKcLBD+zVz2XnDf4QWlROtBF8KokqdJsOeotpZV4ktSTesV7EA035P0lJheAEscVJrb9aIjgQo4NZC2NiW03EpVGEDwmfGAVBZyCS5RGK7RuRARrILIQx0IlFsqxEEeCyd/O1DxTwIWCDxCd75Kf/4qAzUYRU+dpJJ5609NseZqJx/lMnnQySJRVA9oXh8GnNUY2XUtl4xsy+RcuA0jWJTuy8RpGNr2J2rEDmKhK/sWdkFlz6yZZplDSBOotZUYVYyCOQkaolIRKyRBZsNn4ms+Yy8BBuPzA2cGHrlbAgJvOEH6Xac8S1Gop9WZKveloJI7U5TI6ZrPwwZq2nN4KBAUxgk/qTFx+K5L1vonpbtEuK2hw084k86h3iC2x7orbmXvpMUxpLLyw0lG+oHX4DVVdbsGglXiaLZiZB2OhFMFI2TBSMpRjwWbNCa/nBz5a+Cz8uYIvosEcqtJMPLVGynwjlHTnfdv0m9zBK8bXFd2A+jH/px6xMeOX3RgOnEHnj6pDxIbuJfXI6c4zyOIcv/xm+JfP0XmlS3se18Lefp7xFVBV6i2oNx0ijlIE1ZKhWjGUYzCmU00MejanDz+rAs4WfijDmdeOkjil1nDM1BKaicc7zepuiEwHuPY8pO7NAUoXL3FNKuuuYuw1of4/rRKcdcqIWOon/pWkdoyJy2/JdPLLlpVfN37ZO6hsuJrWzGHExsuGn1/oC9sdK6i0Emi2HKfmHXEkjI4YRstCKWtheN8rvyOnE8ViVXQI0ZnCV8LqEsYIPoM+W0+ZbzjSHDpgjbTVPHv4ioglTRuMbHkzJs4mVy5zSDgv9QBHn/oSB7/x33HNabZu/xDbbvov2NJYMO2mOBizUAgjeCYeZXTLdhonfkBky4Sp87Ac+H1goG1JpFAltlKlOZNySqBSEsZHDNWyYG3ICANbDct0zvvWB1gMvpINW0gA6zxMzyUcPNbg8PEmM/MOnzk4nWUWexPY/yB6FVsIfngyQci61+4YIG+BkL3mJmJpTj/P9/76Hn647zOoa2HjcV567I858Bc/w8yLD4UXNZBC9+0iYrPIN1z1TnIHtlM8BiZ4cBp7znWkZEmW4BwC1JrKkZMpL76ScHzGh4+9Gi3Ugrps+Ir29AMsAT+vs1qJY7bmmJlPSdNQfxZz7EJyzho+gnctopFNTGy7NRwxi5vs/lL/+6SNE8SVDah3qDri6iYaJ5/lmS9/gK3bP8C2m34lswaLO5chs8DEFbcRVTfj0wYipoP/dOEvlJm1MIMgawanDk7MOE7NKWMjhvERQ6UU8qAb9PwHwAcKawQtAl8kmPpW4jlyosmLR5ucmE5wTrFG2uAXy0RnDx8QcEmD6qZriasbWXTwp6fUf/+v7+G5fZ/BuwZReSLruMli9Ak2HsFEVV569PMcmHpfZg3C9OqFrUHoFYyrm6lufhM+rXX6I84CfvejUnrPaJZqm33neWbec/h4wkvHU2oNxeT9JV0y+uGjYHQBsx8iUYwRmoly5ESTg8cazMynoKGbswv8eYafu5vqEta/7u7Q+7cAmPYUaTEcfepLHJh6Hyef+weikY2hhPr+9xg0m7PYtgZ/9X4OP/IHWSYyQebAuEIX9IbX/zg+H+Y9z/Dzn7ZVyCYW1ZrKoRMph08k1JohI0gvi55nHC0EzeZmZrbFzHyC9yEzWBOaeNp71/mGr+Fh23ik7f339f4VPPzm9PO88PXf5uQP/x5bGiOqrAtTtRbUJ7cGKTYeQfG8+NDvMP3cPl77Y7sZ3bo9aKI9nU55c3DbTVg70pO5Fkhj8dwZwmfAtXk/Q60JtWbKaFnYOGYolyTrXOp/xn3LxJnMyToxk/DC0QanZltAcPoChG4rcUFKvgIYvGswsumNjGx4PdANor/U/wynslKPscHkLwG/S5Yq8chmZl96jAP/bxeH/vkP2s3EIuS8V7C68RpGNl+LT+v0rjR+IeAXf03WAptveA4dTzl6KrTMjKHvGZu2cc0cvPl6yovHGhybbuG8D+Db8Vws+HnvX42JK25FbKkDoa+u/0We3/eZsD5wZV0G3vc+4YUU7dJHfYotjSNiePGh3+E7UzuZP/ItxFiKC2jkvYLrX3tHcARNZ6bzhYZfvCFDx8y849ArCdOzeUdc17TUrEnnlJdPNDl8vEUrUSLTmYTVG/mFhh9kesTEjF12UzggMqDU/yynnvsq0cgGVGxnavYZwM//5XV/PLKJuZce5cBf/CyH//kPgvXJfYN2r+AtwXHUYvfOxYFfPGBNGGF9Zdpx+HhKs6XZULVijAiz8ykvHq0zM5/25ZCVAB8IvX/rr2T8NT8aSjzSKfV/84s8v+838a5OVFmHb8/JPzv4xXNFa/DCP/5XnvmrD9I49Vy7ianqmdh2I5UNV+PTfKn5iw8/vzy0GqDRUg6fcJycDfMYo5ePN5itpwjS1Ws3SODFgR96/1zaYHTL9Zio0nb+jj71JQ598/dJ6ydDqfcug9+rZ68+pwe/fVzDmH9U3czJZx9g7qVHufzWX2Pr9vcDINEIY1u2c+zEvxJF5f74LwL83kvyLvvj08p8QzGz9RSTzchYifCBrLmtTLz2ThBD49RzodTv/0182iQqh7q+q21yjuEXdVSXElXW4dIGzz7w6zzzV++ncepZEMO6q9+ZNQ0XlnMx4PfqYgw0W0qUT2RYTOBFhY/g0xbx+KWsv+pdHHv6/3LwG/+NtHGKqLIxgG9/8rVXz159zgZ+99C0+tDDGFc3cvLZB5g9/C9ccfun2fTGn6Y8fhlpcwaxYcWOlQa//WRFkW994ZYBGq4U+ACCcw2qG6+lPHEFJ/71K5h4HGM7b+FcUPgDoImxeNcibc6w+dp/R2P6BWrHD2Bspev6lQS/rfu3vnBzz7GVBL94i8enDWxpFPVK90Bqr569+pwP+J07OyVKcK25zE+R/kcyUM7Fgw/F0cCVDB9ABFMaRb1n5cHXcK16bGls1cCHvCdwpcPP93zn3buVBb8Ypet/JAPlXHz4EL4aNuCSFQh/4ENdWfB75ax0+ApqItN5k2nlw++ZJDqEfzbwsQYxzvlDsRV83l4Zwl9UzpqAr6i1kDp/yHiVl63NuoeG8BeVsxbgA6ig2VjPy8YY/0MjWlhraAh/kJw1Az+LLxsp/KEB+baRbBLAEP5AOWsKfiY4vHwr3zaJkyeS1EPPDOEh/DULHxSTpAqpf8KAebKZ+DlrRfKZXkP4axe+etRaJEl1Tox50rztxYdfVOXxSskgqB/CX7vwURDUV2LwyuO3zr38opE9eGN4oBwLvn88uE+xIfwBcawS+AAIWooERB+QPfhsYpB7oNbwXtqzLIfw+86tBfhhw9QT9QgPABjVSbP9g499s970j1bLRrqmvA7h98lZ1fAVVymL1Fvu0dt/9eg3dRJj2L8/zAlRvS+OkO7ugCH8NQM/+40tIsh9Iuj+HRjDjgedgox4/cuZmjteiowJruAQ/pqCr6i1amZr/niK/UsF2bEDF0r/3p3mTb/06Cve6WfHRmx473kJgWFrCL/9u4Lhhy114xUjzuln7/rES6+wN6zjIZmeAvCdL75jY5r6p4yRrS2nKqhZROAQfv678uH7yCBeORKVoutu/OjhExBerTD5BlM7zY984JHjqeeT1YqVbOrNEP5AOasKPqr4aslI6vWTN33s8HGm2oua9Uxe3ovlafTxy9/64EQ1un1mLnVixA7hr2L4Hjc+Ina2rv94x/zRO3kzIrvay5j0rBCyc1JlDx6jH20lOh9HghbeBh3CX3XwNbbQSnVerH5U9uB5ujvWrgwgssfr3p32bb/wxJP1hvvY6Ii1RjQszjmE3/ldBfBRMIKrVoytNfVjd3z82JN792JlT/dHhvrWV5FdU27fvjujt3/k8ftPziZ/PD4aR977tPdhL7k3hH9R4auSjldNdGre/fFdnzx2/75Jol0F05+HgeurqCJM7TTsnPJP3PeWf5qoRjefmk1SMdK3qtgQ/sqEv64q0Wzdf+O2Txy7dWoKs3MnXnqXC2GABYDQKtj99JSyG6nPtH5ivuEemRiLIu35IM4Q/sqEP1GVqNbUR+ZM8yd270aefhodBB8WyAAAe7K64taPHzgx3Ux/vN5MH1k3FkUaXpEdwl+h8NdVTVRv6SNpq/nj7/n4zAnosBwUllwbVXXSiOzxX//c9RvWle1XqhV726m5xIEYEWSQYkP4PTGcZ/jqUQE/XjW20fQPJa3mT93xqemTGlbtXXTBwyXXRRXZ43USc8cvf/vk8RfW7ZirJ59fNxZZaxDNX8ZvJ3wIvy+G8w/fWYOMV8XON9zn6zNHd9zxqemTk5NLw4fTWB15chKze3eoSx77k7fcU4r5vdjK+Ox8mgJWBOlSfQj/vML3Yak2Nz5iotTpbJLqr976iaP3qSK7dyOLmf1iON1ltmXv3p1m164p9y+fv/5tlbL53bKVd9WanlbqUxArotILrbM5hH+28FVRRV1sJRopCYnTr9Ya7tfv/I1XHtu7F7trF70fL1w0nNE31nTvTiu7phzAE/dd92FR+e1q1V42V3OkiXeIiAhmCL9flzOFr+AJb/TYsYowX/eHvcpv3faJI38GoHuxMqCdv1Q444/s6SSGrEp46HPbt4yV9ZdRPjJSMluzJeMV1ElYcspIV1xD+IM064pJUcm+o6uKrZZFrIVGU4+I+HvT1Hzutl87clQVYTfS28O33HDGGSAP+ybvjO7a82AK8PCfXLd1PJKfTlP/IWPklmrZ0Mo+CZO6LEEhRsm+0SBD+AF2+9ty4ddYi1RiKEVCrak4rw8b0ftna3z53Z85egRg3yTRXXsY8LHi5YezzgBZAoSpnSavFgAeve+6W6z6dzvH3SLcEFmZiLMlc5xTUg+J044CywazgLkcIKcnLw2UUxzq6jrXxXT5VVnvuQWn2RckRzYs4WayxTqTVEmdzqjypDH6gBP+/vZfOfpw+869WBbo2TvdcE4yQB5Ukf2777Q7dj/oiso9fd+/udJhr2sl6c2CuTayelUz0csia7alTnWQ4/iqKPmg1iCp00OxlcPe63Ne9ZnI8I24JE+9/aMvP19QSfbvxu7YjTsX4PPw/wGKTX8d0FqB9wAAAABJRU5ErkJggg==',
 };
 function tabIcon(name){
-  const artwork = {
-    home:'<path fill="#fff9ed" d="M4 13 16 3l12 10v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path fill="#eac7aa" d="M3 14 16 3l13 11-2 2-11-9L5 16Z"/><path fill="#77aaa1" d="M13 19h6v10h-6z"/><path d="M3 15 16 4l13 11M5 16v11a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V16M13 29v-9h6v9"/>',
-    search:'<circle cx="13.5" cy="13.5" r="9.5" fill="#e1f4f5"/><path d="M20.7 20.7 28 28" stroke-width="4"/><circle cx="13.5" cy="13.5" r="9.5"/><path d="M9 13a5 5 0 0 1 5-5" stroke="#fff" stroke-width="2.5"/>',
-    plus:'<rect x="5" y="5" width="22" height="22" rx="7" fill="#e9faf4"/><path d="M16 10v12M10 16h12" stroke-width="3.4"/>',
-    box:'<path fill="#d9ae84" d="m3 9 13-6 13 6-13 6Z"/><path fill="#cba078" d="M3 9v15l13 6V15Z"/><path fill="#f2d3ac" d="M29 9v15l-13 6V15Z"/><path d="m3 9 13-6 13 6v15l-13 6-13-6Zm0 0 13 6 13-6M16 15v15M9 6l13 6"/>',
-    wallet:'<rect x="3" y="7" width="26" height="21" rx="4" fill="#d4bfa6"/><path fill="#f3dfc5" d="M3 11V8a4 4 0 0 1 4-4h17v7Z"/><path fill="#fff5e6" d="M19 15h11v8H19a4 4 0 0 1 0-8"/><circle cx="23" cy="19" r="1.5" fill="#bd8f5b"/><path d="M25 7H7a4 4 0 0 0-4 4v13a4 4 0 0 0 4 4h18a4 4 0 0 0 4-4v-9H19a4 4 0 0 0 0 8h10"/>'
+  const paths={
+    home:'<path d="M5 11.5 16 4l11 7.5"/><path d="M8 10v11h16V10"/><path d="M13.5 21v-6h5v6"/>',
+    search:'<circle cx="14" cy="14" r="8"/><path d="m20 20 6 6"/>',
+    plus:'<path d="M16 8v16M8 16h16"/>',
+    box:'<path d="m4 9 12-5 12 5v14l-12 5-12-5Z"/><path d="m4 9 12 5 12-5M16 14v14"/>',
+    wallet:'<rect x="4" y="7" width="24" height="19" rx="4"/><path d="M4 12h24"/><circle cx="22" cy="18" r="1.6" fill="currentColor" stroke="none"/>'
   };
-  return `<span class="nav-icon nav-icon-${name}"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${artwork[name]||artwork.box}</svg></span>`;
+  return `<span class="nav-icon nav-icon-${name}"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${paths[name]||paths.box}</svg></span>`;
 }
 
 const CAT_EMOJI = {smartphone:'📱', gamepad:'🎮', book:'📚', home:'🏠', sports:'⚽', other:'✦'};
@@ -347,6 +348,15 @@ function icon(name, size=20, color='currentColor'){
     pin:'<path d="M12 21s-6.5-5.4-6.5-10.4A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.6C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.3"/>',
     sliders:'<path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/>',
     scale:'<path d="M12 4v16M6 20h12M12 6L6 7m6-1l6 1"/><path d="M6 7l-2.4 5a3.4 3.4 0 0 0 4.8 0L6 7zM18 7l-2.4 5a3.4 3.4 0 0 0 4.8 0L18 7z"/>',
+    shield:'<path d="M12 3l7 2.6v5.8c0 4.6-3 7.7-7 9.6-4-1.9-7-5-7-9.6V5.6Z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/>',
+    download:'<path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+    trash:'<path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"/><path d="M10 11v5M14 11v5"/>',
+    mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>',
+    spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/>',
+    layers:'<path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+    lock:'<rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+    doc:'<path d="M7 3h7l4 4v14H7Z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
   };
   if (name === 'star'){
     return `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}"><path d="M12 3.2l2.7 5.9 6.4.6-4.8 4.3 1.4 6.3-5.7-3.4-5.7 3.4 1.4-6.3-4.8-4.3 6.4-.6z"/></svg>`;
@@ -527,6 +537,21 @@ async function handlePasswordReset(e){
   state.authMsg=error?{type:'err',text:error.message}:{type:'ok',text:'أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك.'};render();
 }
 async function handleSignOut(){await sb.auth.signOut();state.session=null;state.view='dashboard';state.authMode='login';if(notificationTimer)clearInterval(notificationTimer);render();}
+async function handleExportData(){
+  try{
+    const uid=state.session.user.id;
+    const [profile,items,ledger,reviews,reports]=await Promise.all([
+      sb.from('profiles').select('*').eq('id',uid),
+      sb.from('items').select('*').eq('owner_id',uid),
+      sb.from('points_ledger').select('*').eq('user_id',uid),
+      sb.from('reviews').select('*').eq('reviewee_id',uid),
+      sb.from('reports').select('*').eq('reporter_id',uid)
+    ]);
+    const payload={exported_at:new Date().toISOString(),account:{id:uid,email:state.session.user.email},profile:profile.data||[],items:items.data||[],points_ledger:ledger.data||[],reviews:reviews.data||[],reports:reports.data||[]};
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='badilni-my-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  }catch(e){alert('تعذّر تصدير البيانات: '+(e.message||e));}
+}
 async function handleDeleteAccount(){
   if(!confirm('سيتم حذف الحساب وكل بياناتك نهائياً. هل أنت متأكد؟'))return;
   if(!confirm('تأكيد أخير: لا يمكن استعادة الحساب أو الإعلانات بعد الحذف.'))return;
@@ -1038,6 +1063,13 @@ async function goTo(view, {force=false}={}){
   if (state.view === view) render();
 }
 
+function emptyState(ic,title,desc,ctaView,ctaLabel){
+  return `<div class="empty-state"><span class="empty-ic">${icon(ic,34)}</span><b>${title}</b><p>${desc}</p>${ctaView?`<button type="button" class="empty-cta" onclick="goTo('${ctaView}')">${icon('plus',16)} ${ctaLabel}</button>`:''}</div>`;
+}
+function skeletonHtml(){
+  return `<div class="skeleton-wrap" aria-label="جارٍ التحميل"><div class="sk sk-hero"></div><div class="sk-row"><div class="sk sk-chip"></div><div class="sk sk-chip"></div><div class="sk sk-chip"></div></div><div class="sk-grid"><div class="sk sk-card"></div><div class="sk sk-card"></div><div class="sk sk-card"></div><div class="sk sk-card"></div></div></div>`;
+}
+
 /* ================= RENDER ================= */
 function render(){
   if (state.booting) return;
@@ -1149,7 +1181,7 @@ function howItStepsHtml(){
 }
 function renderHowItStandalone(){
   return `<div style="height:100%; display:flex; flex-direction:column;">
-    <header class="topbar">
+    <header class="topbar topbar-${state.view}">
       <div class="zone"><span class="back" id="howit-back">${icon('back',21,'#fff')}</span></div>
       <div class="zone title-zone"><div class="screen-title">كيف يعمل بادلني</div></div>
       <div class="zone"><div class="brand-row">${brandMark(24)}<span class="brand">بادلني</span></div></div>
@@ -1173,11 +1205,11 @@ function renderShell(){
       <div class="zone">
         ${showBack ? `<span class="back" id="${backId}">${icon('back',21,'#fff')}</span>` : `<span class="icon-btn notification-btn ${unreadCount?'has-unread':''}" id="notification-open">${icon('bell',19,'#fff')}${unreadCount?`<b>${Math.min(unreadCount,9)}</b>`:''}</span><span class="avatar-btn" id="profile-open">${icon('user',15,'#0e5a61')}</span>`}
       </div>
-      <div class="zone title-zone"><div class="screen-title">${titles[state.view]}</div></div>
-      <div class="zone"><div class="brand-row">${brandMark(24)}<span class="brand">بادلني</span></div></div>
+      <div class="zone title-zone"><div class="screen-title">${state.view==='dashboard'?'':titles[state.view]}</div></div>
+      <div class="zone">${state.view==='dashboard'?'':`<div class="brand-row">${brandMark(24)}<span class="brand">بادلني</span></div>`}</div>
     </header>
     ${state.notificationOpen ? renderNotificationPanel() : ''}
-    <main class="view-${state.view}">${state.loading ? '<div class="empty loading-state"><span></span><span></span><span></span><p>جارٍ تحميل بياناتك...</p></div>' : renderView()}</main>
+    <main class="view-${state.view} page-enter">${state.loading ? skeletonHtml() : renderView()}</main>
     ${!showBack ? `
     <nav class="tabbar">
       <button data-v="dashboard" class="${state.view==='dashboard'?'active':''}"><span class="tab-ic-wrap">${tabIcon('home')}</span>الرئيسية</button>
@@ -1194,7 +1226,7 @@ function renderNotificationPanel(){
   return `<section class="notification-panel">
     <div class="notification-head"><div><b>الإشعارات</b><small>${rows.filter(n=>!n.is_read).length} غير مقروء</small></div><button type="button" id="notification-close">×</button></div>
     ${permissionPrompt}
-    <div class="notification-list">${rows.length ? rows.map(n=>`<button type="button" class="notification-row ${n.is_read?'':'unread'}" onclick="openNotification('${n.id}')"><span>${icon(n.type==='direct_offer'?'swap':'bell',18,n.is_read?'#81798e':'#e65f69')}</span><div><b>${escapeHtml(n.title||'تنبيه جديد')}</b><p>${escapeHtml(n.body||'')}</p><small>${new Date(n.created_at).toLocaleString('ar-OM')}</small></div></button>`).join('') : '<div class="empty compact-empty">لا توجد إشعارات بعد</div>'}</div>
+    <div class="notification-list">${rows.length ? rows.map(n=>`<button type="button" class="notification-row ${n.is_read?'':'unread'}" onclick="openNotification('${n.id}')"><span>${icon(n.type==='direct_offer'?'swap':'bell',18,n.is_read?'#81798e':'#e65f69')}</span><div><b>${escapeHtml(n.title||'تنبيه جديد')}</b><p>${escapeHtml(n.body||'')}</p><small>${new Date(n.created_at).toLocaleString('ar-OM')}</small></div></button>`).join('') : emptyState('bell','لا إشعارات بعد','ستصلك هنا المطابقات والعروض ورسائل الصفقات أولًا بأول.')}</div>
   </section>`;
 }
 function renderView(){
@@ -1224,10 +1256,12 @@ function renderDashboard(){
     </section>
   `;
   html += `<div class="cat-rail" role="list">${state.categories.map((c,i)=>`<button type="button" class="cat-rail-btn ${i===0?'sel':''}" onclick="setBrowseCategory('${c.id}');goTo('browse')">${categoryMark(c.id)}<b>${escapeHtml(c.name_ar)}</b></button>`).join('')}</div>`;
-  html += `<section class="home-listings"><div class="dash-section-head"><h2 class="section-title">مقترحات قريبة من اهتماماتك</h2><button class="see-all" onclick="goTo('browse')">عرض الكل ${icon('back',15)}</button></div>${recent.length?`<div class="browse-grid">${recent.map(listingCardHtml).join('')}</div>`:`<div class="empty market-empty">لا توجد معروضات بعد. كن أول من يعرض غرضاً للمبادلة.</div>`}</section>`;
+  html += `<section class="home-listings"><div class="dash-section-head"><h2 class="section-title">مقترحات قريبة من اهتماماتك</h2><button class="see-all" onclick="goTo('browse')">عرض الكل ${icon('back',15)}</button></div>${recent.length?`<div class="browse-grid">${recent.map(listingCardHtml).join('')}</div>`:emptyState('box','السوق ينتظر أول غرض','اعرض غرضًا لا تحتاجه، وسيطابقك بادلني تلقائيًا مع من يريده ويملك ما تبحث عنه.','add','أضف أول غرض')}</section>`;
   html += `<div class="market-account-note"><span>${icon('box',17)} ${activeItems} أغراض نشطة</span><span>${icon('swap',17)} ${pendingMatches} مطابقات جديدة</span><button onclick="goTo('mine')">إدارة أغراضي</button></div>`;
+  html += `<section class="how-strip"><div class="dash-section-head"><h2 class="section-title">كيف تبدأ؟</h2><button class="see-all" id="howit-open">التفاصيل ${icon('back',15)}</button></div><div class="how-steps"><div class="how-step"><span>${icon('camera',22)}</span><b>١ · اعرض غرضك</b><p>صورة واضحة ووصف قصير وحالة صادقة.</p></div><div class="how-step"><span>${icon('spark',22)}</span><b>٢ · طابِق تلقائيًا</b><p>نقترح عليك من يريد فئة غرضك ويملك ما تريده.</p></div><div class="how-step"><span>${icon('swap',22)}</span><b>٣ · تفاوض وبادل</b><p>اتفقا في المحادثة، وعوّضا فرق القيمة بالنقاط.</p></div></div></section>`;
+  html += `<section class="safety-strip"><span class="safety-ic">${icon('shield',24)}</span><div><b>مبادلة آمنة</b><p>قابلا في مكان عام، افحص الغرض قبل التسليم، ولا ترسل مالًا أو بيانات حساسة. البلاغ والحظر متاحان داخل كل صفقة.</p></div></section>`;
   const suggested = (state.myMatches||[]).filter(m=>m.status==='suggested').slice(0,2);
-  if(suggested.length)html += `<div class="dash-section-head"><h2 class="section-title">مطابقات ذكية قد تناسبك 🎉</h2></div>${suggested.map(m=>matchCardHtml(m)).join('')}`;
+  if(suggested.length)html += `<div class="dash-section-head"><h2 class="section-title">مطابقات ذكية قد تناسبك</h2></div>${suggested.map(m=>matchCardHtml(m)).join('')}`;
   return html;
 }
 function renderMarketPulse(){
@@ -1320,6 +1354,12 @@ function renderProfile(){
     `).join('');
   }
 
+  html += `<section class="profile-links"><h2>بياناتك والدعم</h2>
+    <button type="button" id="export-data-btn"><span>${icon('download',19)}</span><span><b>تصدير بياناتي</b><small>تنزيل نسخة JSON من حسابك وأغراضك وحركاتك</small></span>${icon('back',16)}</button>
+    <a href="support.html" target="_blank" rel="noopener"><span>${icon('mail',19)}</span><span><b>الدعم والمساعدة</b><small>turki.k69@gmail.com</small></span>${icon('back',16)}</a>
+    <a href="privacy.html" target="_blank" rel="noopener"><span>${icon('lock',19)}</span><span><b>سياسة الخصوصية</b><small>كيف نتعامل مع بياناتك</small></span>${icon('back',16)}</a>
+    <a href="terms.html" target="_blank" rel="noopener"><span>${icon('doc',19)}</span><span><b>شروط الاستخدام</b><small>قواعد المجتمع والمحتوى الممنوع</small></span>${icon('back',16)}</a>
+  </section>`;
   if (isAdmin()) html += `<button class="btn admin-entry" id="admin-open" style="margin-top:20px;">${icon('badge',18,'#fff')} لوحة إدارة التطبيق</button>`;
   html += `<button class="btn danger" id="logout-btn" style="margin-top:12px;">تسجيل الخروج</button>`;
   html += `<button class="btn" id="delete-account-btn" style="margin-top:10px;background:transparent;color:#9c2d2d;border:1px solid #e7baba;">حذف الحساب والبيانات نهائياً</button>`;
@@ -1423,7 +1463,7 @@ function renderBrowse(){
   const subtypes=CATEGORY_SUBTYPES[state.browseCategory]||[];
   const subfilter=subtypes.length?`<div class="category-filter subcategory-filter"><button class="${state.browseSubtype==='all'?'active':''}" onclick="setBrowseSubtype('all')">كل الأنواع</button>${subtypes.map((s,i)=>`<button class="${state.browseSubtype===s?'active':''}" onclick="setBrowseSubtype(CATEGORY_SUBTYPES['${state.browseCategory}'][${i}])">${s}</button>`).join('')}</div>`:'';
   const filters = `<section class="browse-intro"><span>سوق بادلني</span><h2>ابحث عمّا يناسبك</h2><p>كل المعروضات للمبادلة، ويمكنك التفاوض مباشرة مع صاحب الغرض.</p></section><div class="browse-tools"><form class="browse-search" id="browse-search-form"><span>${icon('search',21)}</span><input id="browse-search" type="search" value="${escapeHtml(state.browseSearch)}" placeholder="ابحث عن غرض أو نوع أو موديل..." aria-label="ابحث في المعروضات"><button type="submit" aria-label="بحث">بحث</button></form><div class="category-tiles" aria-label="فئات السوق"><button class="category-theme category-theme-all ${state.browseCategory==='all'?'active':''}" onclick="setBrowseCategory('all')"><span class="category-art category-art-all">${icon('box',25)}</span><b>الكل</b></button>${state.categories.map(c=>`<button class="category-theme category-theme-${c.icon} ${state.browseCategory===c.id?'active':''}" onclick="setBrowseCategory('${c.id}')">${categoryArtwork(c)}<b>${escapeHtml(c.name_ar)}</b></button>`).join('')}</div>${subfilter}<div class="browse-sortbar"><span>${visible.length} غرض للمبادلة</span><label>الترتيب <select aria-label="ترتيب المعروضات" onchange="setBrowseSort(this.value)"><option value="newest" ${state.browseSort==='newest'?'selected':''}>الأحدث</option><option value="oldest" ${state.browseSort==='oldest'?'selected':''}>الأقدم</option></select></label><label>الحالة <select aria-label="تصفية حسب الحالة" onchange="setBrowseCondition(this.value)"><option value="all" ${state.browseCondition==='all'?'selected':''}>الكل</option>${Object.entries(COND_LABEL).map(([value,label])=>`<option value="${value}" ${state.browseCondition===value?'selected':''}>${label}</option>`).join('')}</select></label></div></div>`;
-  if (!visible.length) return `${filters}<div class="empty">${icon('search',40)}<br>لا توجد معروضات مطابقة حالياً</div>`;
+  if (!visible.length) return `${filters}`+emptyState('search','لا معروضات مطابقة','جرّب كلمة أخرى أو غيّر الفئة والحالة، أو اعرض غرضك ليطابقك السوق تلقائيًا.','add','أضف غرضًا');
   return `${filters}<div class="browse-grid">${visible.map(listingCardHtml).join('')}</div>`;
 }
 
@@ -1431,7 +1471,7 @@ function renderAddForm(){
   const d = state.addDraft;
   const step=state.addStep;
   const catChips = state.categories.map(c=>`<button type="button" class="cat-chip category-theme category-theme-${c.icon} ${state.selectedCat===c.id?'sel':''}" onclick="selectCat('${c.id}')">${categoryArtwork(c)}${escapeHtml(c.name_ar)}</button>`).join('');
-  const wantsOptions = state.categories.map(c=>`<option value="${c.id}" ${d.wantsCategory===c.id?'selected':''}>${CAT_EMOJI[c.icon]||''} ${c.name_ar}</option>`).join('');
+  const wantsOptions = state.categories.map(c=>`<option value="${c.id}" ${d.wantsCategory===c.id?'selected':''}>${c.name_ar}</option>`).join('');
   const details=d.details||{};
   const subtypeChoices=CATEGORY_SUBTYPES[state.selectedCat]||[];
   let subtypeForm=subtypeChoices.length?`<div class="field"><label>التصنيف الداخلي</label><select id="f-subtype" required><option value="">اختر النوع</option>${subtypeChoices.map(s=>`<option value="${s}" ${details.subtype===s?'selected':''}>${s}</option>`).join('')}</select></div>`:'';
@@ -1459,7 +1499,7 @@ function renderMine(){
   const others = state.myMatches.filter(m=>m.status!=='suggested');
   let html = `<h2 class="section-title">${icon('swap',18,'#0e5a61')} مطابقات جديدة (${suggested.length})</h2>`;
   if (!suggested.length){
-    html += `<div class="empty" style="padding:16px 10px 30px;">لا مطابقات جديدة - تظهر تلقائياً عند وجود غرض آخر يريد فئة أغراضك ويملك ما تريده</div>`;
+    html += emptyState('spark','لا مطابقات جديدة بعد','تظهر المطابقة تلقائيًا عندما يريد شخص فئة أغراضك ويملك ما تبحث عنه. أضف غرضًا أو حدّث طلبك بالمقابل.','add','أضف غرضًا');
   } else {
     html += suggested.map(m=>matchCardHtml(m)).join('');
   }
@@ -1472,7 +1512,7 @@ function renderMine(){
     html += others.map(m=>matchCardHtml(m)).join('');
   }
   html += `<h2 class="section-title" style="margin-top:26px;">${icon('box',18,'#0e5a61')} أغراضي المنشورة (${state.myItems.length})</h2>`;
-  if (!state.myItems.length) html += `<div class="empty">لا يوجد غرض مضاف بعد</div>`;
+  if (!state.myItems.length) html += emptyState('box','لا أغراض منشورة','ابدأ بغرض لا تحتاجه: كتاب، لعبة، أو جهاز. صورة واحدة تكفي لبدء المطابقة.','add','انشر أول غرض');
   else html += state.myItems.map(it=>`
     <div class="item item-tap" onclick="openItemDetailById('${it.id}')">${itemPhoto(it)}<span class="barter-badge card-badge">للمبادلة</span>
       <div class="body"><div class="cat">${catEmoji(it.category_id)} ${catName(it.category_id)||''}</div><h3>${escapeHtml(it.title)}</h3>
@@ -1530,8 +1570,8 @@ function openDirectOfferById(offerId){ const o = state.directOffers.find(x=>x.of
 
 function renderWallet(){
   return `<div class="balance-card"><div class="lbl">رصيدك الحالي</div><div class="num">${state.balance}</div><div class="lbl">نقطة</div></div>
-    <h2 class="section-title">سجل الحركات</h2>
-    ${state.ledger.length ? state.ledger.map(l=>`<div class="ledger-row"><span class="t">${ledgerLabel(l.transaction_type)}</span><span class="a ${l.amount>=0?'pos':'neg'}">${l.amount>=0?'+':''}${l.amount}</span></div>`).join('') : `<div class="empty">لا حركات بعد - رصيدك يُبنى عند إتمام مبادلات فعلية</div>`}`;
+    <section class="wallet-note"><span>${icon('shield',20)}</span><p>النقاط أداة داخلية لتعويض فرق القيمة فقط، ليست مالًا ولا تُشترى أو تُسحب نقدًا. تُحجز عند الاتفاق وتُفرج عند إتمام المبادلة أو إلغائها.</p></section><h2 class="section-title">سجل الحركات</h2>
+    ${state.ledger.length ? state.ledger.map(l=>`<div class="ledger-row"><span class="t">${ledgerLabel(l.transaction_type)}</span><span class="a ${l.amount>=0?'pos':'neg'}">${l.amount>=0?'+':''}${l.amount}</span></div>`).join('') : emptyState('wallet','لا حركات بعد','نقاطك تُبنى عند إتمام مبادلات فعلية، وتُستخدم لتعويض فرق القيمة بين الغرضين.','browse','تصفح المعروضات')}`;
 }
 function ledgerLabel(t){ return {trade_earn:'أرباح مبادلة', hold:'حجز لصفقة', release:'إفراج عن حجز', signup_bonus:'مكافأة تسجيل', referral_bonus:'مكافأة إحالة', adjustment:'تعديل يدوي'}[t]||t; }
 
@@ -1619,6 +1659,7 @@ function attachShellEvents(){
   const startOfferBtn = document.getElementById('start-offer-btn'); if (startOfferBtn) startOfferBtn.addEventListener('click', startOfferPicker);
   const logoutBtn = document.getElementById('logout-btn'); if (logoutBtn) logoutBtn.addEventListener('click', handleSignOut);
   const deleteAccountBtn = document.getElementById('delete-account-btn'); if (deleteAccountBtn) deleteAccountBtn.addEventListener('click', handleDeleteAccount);
+  const exportDataBtn = document.getElementById('export-data-btn'); if (exportDataBtn) exportDataBtn.addEventListener('click', handleExportData);
   const editNameBtn = document.getElementById('edit-name-btn'); if (editNameBtn) editNameBtn.addEventListener('click', ()=>{ state.editingName=true; render(); });
   const nameForm = document.getElementById('name-form'); if (nameForm) nameForm.addEventListener('submit', (e)=>{ e.preventDefault(); handleSaveName(); });
   const dashAddBtn = document.getElementById('dash-add-btn'); if (dashAddBtn) dashAddBtn.addEventListener('click', ()=>goTo('add'));
@@ -1640,7 +1681,7 @@ function escapeHtml(s){ const d=document.createElement('div'); d.textContent = s
 
 if ('serviceWorker' in navigator) window.addEventListener('load', async () => {
   try {
-    const reg = await navigator.serviceWorker.register('./sw.js?v=5.9.0', {scope:'./', updateViaCache:'none'});
+    const reg = await navigator.serviceWorker.register('./sw.js?v=6.0.0', {scope:'./', updateViaCache:'none'});
     await reg.update();
     const activateUpdate = worker => {
       if (worker && worker.state === 'installed' && navigator.serviceWorker.controller) worker.postMessage({type:'SKIP_WAITING'});
@@ -1652,7 +1693,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', async () => {
       if (worker) worker.addEventListener('statechange', () => activateUpdate(worker));
     });
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      const key='badilni-pwa-reloaded-5.9.0';
+      const key='badilni-pwa-reloaded-6.0.0';
       if (!sessionStorage.getItem(key)){ sessionStorage.setItem(key,'1'); location.reload(); }
     });
   } catch (_) {}
