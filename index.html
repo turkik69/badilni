@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <title>بادلني</title>
-<meta name="theme-color" content="#0a4f6a">
+<meta name="theme-color" content="#083f4d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -246,11 +246,12 @@
   .intro-card{background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:20px;}
   .intro-card p{font-size:13.5px; color:var(--ink); line-height:1.85; margin:0;}
 </style>
-<link rel="manifest" href="manifest.webmanifest?v=5.7.0">
+<link rel="manifest" href="manifest.webmanifest?v=5.8.0">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="stylesheet" href="theme-v3.css?v=5.7.0">
-<script src="push.js?v=5.7.0"></script>
+<link rel="stylesheet" href="theme-v3.css?v=5.8.0">
+<link rel="stylesheet" href="identity-v4.css?v=5.8.0">
+<script src="push.js?v=5.8.0"></script>
 </head>
 <body>
 <div id="frame"></div>
@@ -944,8 +945,27 @@ function openItemDetail(item){
   state.viewingItem = item;
   state.offerPicking = false;
   state.quickOfferOpen = false;
+  state.ownerRating = null;
+  state.ownerCompleted = 0;
   state.view = 'item-detail';
   render();
+  if (item && item.owner_id && item.owner_id !== state.session.user.id){
+    (async () => {
+      try{
+        const { data: r } = await sb.from('user_ratings').select('*').eq('user_id', item.owner_id).maybeSingle();
+        const { data: parts } = await sb.from('trade_offer_items').select('trade_offer_id').eq('offered_by', item.owner_id);
+        const ids = [...new Set((parts||[]).map(x=>x.trade_offer_id))];
+        let completed = 0;
+        if (ids.length){
+          const { count } = await sb.from('trade_offers').select('id', {count:'exact', head:true}).in('id', ids).eq('status','completed');
+          completed = count || 0;
+        }
+        if (state.viewingItem && state.viewingItem.id === item.id){
+          state.ownerRating = r; state.ownerCompleted = completed; render();
+        }
+      }catch(_){ /* trust card keeps its honest fallback text */ }
+    })();
+  }
 }
 function closeItemDetail(){
   state.viewingItem = null; state.offerPicking = false; state.quickOfferOpen = false;
@@ -1193,13 +1213,13 @@ function renderDashboard(){
   const pendingMatches = (state.myMatches||[]).filter(m=>m.status==='suggested').length;
   const recent=(state.browseItems||[]).slice().sort((a,b)=>(Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0)).slice(0,4);
   let html = `
-    <section class="market-hero"><div class="market-hero-copy"><span class="market-eyebrow">سوق المبادلة في عُمان</span><h1>بدّل ما لديك بما تحتاجه.</h1><p>اكتشف أغراضاً قريبة من اهتماماتك، وقدّم عرض مبادلة واضحاً لصاحب الغرض.</p></div><div class="market-hero-actions"><button class="btn gold" id="dash-browse-btn">${icon('search',18)} تصفح السوق</button><button class="btn ghost" id="dash-add-btn">${icon('plus',18)} اعرض غرضاً</button></div></section>
+    <section class="market-hero"><div class="market-hero-copy"><span class="market-eyebrow">سوق المبادلة في عُمان</span><h1>بدّل ما لديك بما تحتاجه.</h1><p>اكتشف أغراضاً قريبة من اهتماماتك، وقدّم عرض مبادلة واضحاً لصاحب الغرض.</p></div><form class="home-search" id="home-search-form"><input id="home-search" type="search" placeholder="ابحث عن غرض تريده بالمبادلة..." aria-label="ابحث في المعروضات"><button type="submit">ابحث</button></form><div class="market-hero-actions"><button class="btn gold" id="dash-browse-btn">${icon('search',18)} تصفح السوق</button><button class="btn ghost" id="dash-add-btn">${icon('plus',18)} اعرض غرضاً</button></div></section>
   `;
   html += `<section class="market-entry"><div class="market-entry-head"><b>تصفح حسب القسم</b><span>اختر ما يهمك</span></div><div class="market-entry-grid">${state.categories.map(c=>`<button type="button" class="category-theme category-theme-${c.icon}" onclick="setBrowseCategory('${c.id}');goTo('browse')">${categoryArtwork(c)}<b>${escapeHtml(c.name_ar)}</b><small>عرض الأغراض</small></button>`).join('')}</div></section>`;
-  html += `<section class="home-listings"><div class="dash-section-head"><h2 class="section-title">وصل حديثاً للمبادلة</h2><button class="see-all" onclick="goTo('browse')">عرض الكل ${icon('back',15)}</button></div>${recent.length?`<div class="browse-grid">${recent.map(listingCardHtml).join('')}</div>`:`<div class="empty market-empty">لا توجد معروضات بعد. كن أول من يعرض غرضاً للمبادلة.</div>`}</section>`;
+  html += `<section class="home-listings"><div class="dash-section-head"><h2 class="section-title">مقترحات قريبة من اهتماماتك</h2><button class="see-all" onclick="goTo('browse')">عرض الكل ${icon('back',15)}</button></div>${recent.length?`<div class="browse-grid">${recent.map(listingCardHtml).join('')}</div>`:`<div class="empty market-empty">لا توجد معروضات بعد. كن أول من يعرض غرضاً للمبادلة.</div>`}</section>`;
   html += `<div class="market-account-note"><span>${icon('box',17)} ${activeItems} أغراض نشطة</span><span>${icon('swap',17)} ${pendingMatches} مطابقات جديدة</span><button onclick="goTo('mine')">إدارة أغراضي</button></div>`;
   const suggested = (state.myMatches||[]).filter(m=>m.status==='suggested').slice(0,2);
-  if(suggested.length)html += `<div class="dash-section-head"><h2 class="section-title">مطابقات قد تناسبك</h2></div>${suggested.map(m=>matchCardHtml(m)).join('')}`;
+  if(suggested.length)html += `<div class="dash-section-head"><h2 class="section-title">مطابقات ذكية قد تناسبك 🎉</h2></div>${suggested.map(m=>matchCardHtml(m)).join('')}`;
   return html;
 }
 function renderMarketPulse(){
@@ -1311,12 +1331,15 @@ function renderItemDetail(){
   const it = state.viewingItem;
   if (!it) return '';
   const isMine = it.owner_id === state.session.user.id;
-  const detailPhoto = safeImageUrl(it.photos && it.photos[0]);
+  const detailPhotos = (it.photos||[]).map(u=>safeImageUrl(u)).filter(Boolean);
+  const detailPhoto = detailPhotos[0];
   let html = `
-    <div class="detail-gallery">${detailPhoto ? `<img class="detail-photo" src="${detailPhoto}" decoding="async" onclick="openLightbox(this.src)" alt="${escapeHtml(it.title||'صورة الغرض')}">` : `<div class="detail-photo-ph">${categoryMark(it.category_id)}</div>`}<span class="barter-badge">للمبادلة</span></div>
+    <div class="detail-gallery">${detailPhoto ? `<img class="detail-photo" id="detail-main-photo" src="${detailPhoto}" decoding="async" onclick="openLightbox(this.src)" alt="${escapeHtml(it.title||'صورة الغرض')}">` : `<div class="detail-photo-ph">${categoryMark(it.category_id)}</div>`}<span class="barter-badge">للمبادلة</span>${detailPhotos.length>1?`<div class="detail-thumbs">${detailPhotos.map(u=>`<img src="${u}" loading="lazy" decoding="async" alt="صورة إضافية للغرض" onclick="document.getElementById('detail-main-photo').src=this.src">`).join('')}</div>`:''}</div>
     <div class="detail-summary"><div class="detail-kicker">${categoryMark(it.category_id)} ${escapeHtml(catName(it.category_id)||'غرض')} <span>· ${listingDate(it)}</span></div><h2>${escapeHtml(it.title)}</h2><span class="cond">${COND_LABEL[it.condition]||'جيد'}</span>${typeSummary(it)?`<div class="listing-specs">${escapeHtml(typeSummary(it))}</div>`:''}</div>
     ${it.description ? `<section class="detail-section"><h3>تفاصيل الغرض</h3><p>${escapeHtml(it.description)}</p></section>` : ''}
-    <section class="detail-section detail-exchange"><h3>${icon('swap',19)} المطلوب بالمقابل</h3><p>${escapeHtml(wantedLabel(it))}</p><small>يمكنك تقديم عرض مبادلة من أي قسم، وصاحب الغرض يقرر قبوله.</small></section>
+    <section class="detail-section detail-exchange"><h3>${icon('swap',19)} صاحب الغرض يبحث عن</h3><div class="wants-chips">${it.wants_category_id?`<span class="wants-chip">${categoryMark(it.wants_category_id)} ${escapeHtml(catName(it.wants_category_id)||'')}</span>`:`<span class="wants-chip">مفتوح لجميع الفئات</span>`}${it.wants_description?`<span class="wants-chip coral">${escapeHtml(it.wants_description)}</span>`:''}${it.accepts_points!==false?`<span class="wants-chip">${icon('wallet',14)} يقبل نقاط فرق قيمة</span>`:''}</div><small>يمكنك تقديم عرض مبادلة من أي قسم، وصاحب الغرض يقرر قبوله.</small></section>
+    ${!isMine ? `<div class="trust-card"><span class="trust-ic">${icon('badge',24,'#fff')}</span><div><b>ثقة صاحب الغرض</b><p>${state.ownerRating && state.ownerRating.rating_count ? `<span class="stars">★ ${state.ownerRating.rating_avg}</span> من ${state.ownerRating.rating_count} تقييم${state.ownerCompleted?` · ${state.ownerCompleted} مبادلة ناجحة`:''}` : 'لا تقييمات بعد لهذا العضو — ابدأ بالمحادثة واسأل عن التفاصيل قبل الاتفاق.'}</p></div></div>
+    <div class="safety-tip">${icon('badge',20)}<span><b>أمان اللقاء:</b> قابل الطرف الآخر في مكان عام ومضاء، عاين الغرض قبل التسليم، ولا تحوّل نقاطًا أو مالًا قبل الاستلام الفعلي.</span></div>` : ''}
   `;
 
   if (isMine){
@@ -1372,13 +1395,13 @@ function itemPhoto(it){
 }
 function listingCardHtml(it){
   return `<article class="item item-tap" onclick="openItemDetailById('${it.id}')">
-    <div class="listing-photo-wrap">${itemPhoto(it)}<span class="barter-badge card-badge">للمبادلة</span></div>
+    <div class="listing-photo-wrap">${itemPhoto(it)}<span class="barter-badge card-badge">للمبادلة</span><span class="cond-chip">${COND_LABEL[it.condition]||'جيد'}</span></div>
     <div class="body">
       <div class="listing-meta"><span class="cat">${categoryMark(it.category_id)} ${escapeHtml(catName(it.category_id)||'غرض')}</span><small>${listingDate(it)}</small></div>
       <h3>${escapeHtml(it.title)}</h3>
       ${typeSummary(it)?`<div class="listing-specs"><span>${escapeHtml(typeSummary(it))}</span></div>`:''}
-      <div class="listing-info"><span class="cond">${COND_LABEL[it.condition]||'جيد'}</span><span class="wants">${icon('swap',16,'#2a7780')} يفضّل بالمقابل: ${escapeHtml(wantedLabel(it))}</span></div>
-      <div class="listing-card-actions"><button type="button" class="offer" onclick="event.stopPropagation();offerFromBrowse('${it.id}')">${icon('swap',18)} قدّم مبادلة</button><button type="button" class="message" onclick="event.stopPropagation();chatFromBrowse('${it.id}')">${icon('chat',18)} دردشة</button></div>
+      <div class="listing-info"><span class="wants">${icon('swap',16,'#0c5a63')} يفضّل بالمقابل: ${escapeHtml(wantedLabel(it))}</span>${it.accepts_points!==false?`<span class="points-chip">${icon('wallet',13)} يقبل نقاط فرق قيمة</span>`:''}</div>
+      <div class="listing-card-actions"><button type="button" class="offer" onclick="event.stopPropagation();offerFromBrowse('${it.id}')">${icon('swap',18)} بادل</button><button type="button" class="message" onclick="event.stopPropagation();chatFromBrowse('${it.id}')">${icon('chat',18)} دردشة</button></div>
     </div>
   </article>`;
 }
@@ -1447,14 +1470,39 @@ function renderMine(){
     </div>`).join('');
   return html;
 }
+
+const COND_SCORE = {new:4, like_new:3, good:2, fair:1};
+function matchPhotoHtml(it){
+  const url=safeImageUrl(it && it.photos && it.photos[0]);
+  if (url) return `<img class="match-photo" src="${url}" loading="lazy" decoding="async" alt="${escapeHtml(it.title||'صورة الغرض')}">`;
+  return `<div class="match-photo match-photo-ph">${categoryMark(it && it.category_id)}</div>`;
+}
+function balanceBarHtml(myItem, otherItem){
+  const a=COND_SCORE[myItem && myItem.condition]||2;
+  const b=COND_SCORE[otherItem && otherItem.condition]||2;
+  const mine=Math.round(a/(a+b)*100);
+  const diff=Math.abs(a-b);
+  const note = diff===0
+    ? 'حالة الغرضين متقاربة — مبادلة متوازنة غالبًا دون فرق نقاط'
+    : 'فرق الحالة بسيط — يمكن تعويضه بنقاط فرق قيمة تتفقان عليها في الصفقة';
+  return `<div class="balance-wrap">
+    <div class="balance-labels"><span>غرضك · ${COND_LABEL[myItem && myItem.condition]||'جيد'}</span><span>توازن الحالة (تقريبي)</span><span>${COND_LABEL[otherItem && otherItem.condition]||'جيد'} · غرضه</span></div>
+    <div class="balance-bar"><span class="mine" style="width:${mine}%"></span><span class="theirs" style="width:${100-mine}%"></span></div>
+    <div class="balance-note"><b>${note}</b></div>
+  </div>`;
+}
+function matchStageHtml(myItem, otherItem){
+  return `<div class="match-stage">
+      <div class="match-side">${matchPhotoHtml(myItem)}<div class="lbl">غرضك</div><div class="nm">${escapeHtml(myItem ? myItem.title : '—')}</div><span class="cond">${COND_LABEL[myItem && myItem.condition]||'جيد'}</span></div>
+      <div class="swap-orb">${icon('swap',26,'#fff')}</div>
+      <div class="match-side">${matchPhotoHtml(otherItem)}<div class="lbl">غرض الطرف الآخر</div><div class="nm">${escapeHtml(otherItem ? otherItem.title : '—')}</div><span class="cond">${COND_LABEL[otherItem && otherItem.condition]||'جيد'}</span></div>
+    </div>${balanceBarHtml(myItem, otherItem)}`;
+}
 function matchCardHtml(m){
   return `<div class="match-card">
-    <div class="badge">${icon('swap',16,'#e65f69')} ${STATUS_LABEL[m.status]}</div>
-    <div class="match-row">
-      <div class="match-item-box"><div class="lbl">غرضك</div><div class="nm">${escapeHtml(m.myItem.title)}</div></div>
-      <span style="color:#e65f69;">⇄</span>
-      <div class="match-item-box"><div class="lbl">غرض الطرف الآخر</div><div class="nm">${escapeHtml(m.otherItem.title)}</div></div>
-    </div>
+    <div class="badge">${icon('swap',16,'#f0644f')} ${m.status==='suggested'?'مطابقة ذكية جديدة 🎉':STATUS_LABEL[m.status]}</div>
+    ${matchStageHtml(m.myItem, m.otherItem)}
+    ${m.status==='suggested' ? `<div class="trust-strip">${icon('badge',20)}<span>طابقناكما لأن كلًا منكما يملك ما يبحث عنه الآخر. راجع الصور والحالة، ثم قرّر بهدوء — لا التزام قبل الاتفاق.</span></div>` : ''}
     ${m.status==='suggested' ? `<div class="row-btns">
         <button class="btn sm" onclick="handleAcceptMatch('${m.matchId}')">${icon('check',15,'#fff')} أعجبتني</button>
         <button class="btn sm ghost" onclick="handleDismissMatch('${m.matchId}')">تجاهل</button>
@@ -1464,12 +1512,8 @@ function matchCardHtml(m){
 function directOfferCardHtml(o){
   const label = o.needsToJoin ? 'عرض جديد لأحد أغراضك' : STATUS_LABEL[o.offer.status] || o.offer.status;
   return `<div class="match-card">
-    <div class="badge">${icon('user',16,'#e65f69')} ${label}</div>
-    <div class="match-row">
-      <div class="match-item-box"><div class="lbl">غرضك</div><div class="nm">${o.myItem?escapeHtml(o.myItem.title):'—'}</div></div>
-      <span style="color:#e65f69;">⇄</span>
-      <div class="match-item-box"><div class="lbl">غرض الطرف الآخر</div><div class="nm">${o.otherItem?escapeHtml(o.otherItem.title):'—'}</div></div>
-    </div>
+    <div class="badge">${icon('user',16,'#f0644f')} ${label}</div>
+    ${matchStageHtml(o.myItem, o.otherItem)}
     <button class="btn sm gold" onclick="openDirectOfferById('${o.offer.id}')">${icon('chat',15,'#0e5a61')} ${o.needsToJoin?'مراجعة العرض':'فتح الصفقة'}</button>
   </div>`;
 }
@@ -1551,6 +1595,7 @@ function renderDeal(){
 
 function attachShellEvents(){
   const browseSearchForm=document.getElementById('browse-search-form'); if(browseSearchForm)browseSearchForm.addEventListener('submit',e=>{e.preventDefault();applyBrowseSearch();});
+  const homeSearchForm=document.getElementById('home-search-form'); if(homeSearchForm)homeSearchForm.addEventListener('submit',e=>{e.preventDefault();state.browseSearch=(document.getElementById('home-search')?.value||'').trim();goTo('browse');});
   document.querySelectorAll('nav.tabbar button').forEach(b=>b.addEventListener('click',()=>goTo(b.dataset.v)));
   const back = document.getElementById('back-btn'); if (back) back.addEventListener('click', leaveDeal);
   const howitOpen = document.getElementById('howit-open'); if (howitOpen) howitOpen.addEventListener('click', openHowIt);
@@ -1587,7 +1632,7 @@ function escapeHtml(s){ const d=document.createElement('div'); d.textContent = s
 
 if ('serviceWorker' in navigator) window.addEventListener('load', async () => {
   try {
-    const reg = await navigator.serviceWorker.register('./sw.js?v=5.7.0', {scope:'./', updateViaCache:'none'});
+    const reg = await navigator.serviceWorker.register('./sw.js?v=5.8.0', {scope:'./', updateViaCache:'none'});
     await reg.update();
     const activateUpdate = worker => {
       if (worker && worker.state === 'installed' && navigator.serviceWorker.controller) worker.postMessage({type:'SKIP_WAITING'});
@@ -1599,7 +1644,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', async () => {
       if (worker) worker.addEventListener('statechange', () => activateUpdate(worker));
     });
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      const key='badilni-pwa-reloaded-5.7.0';
+      const key='badilni-pwa-reloaded-5.8.0';
       if (!sessionStorage.getItem(key)){ sessionStorage.setItem(key,'1'); location.reload(); }
     });
   } catch (_) {}
