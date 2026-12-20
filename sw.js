@@ -1,4 +1,4 @@
-const CACHE = 'badilni-v6.7.0-item-photos';
+const CACHE = 'badilni-v6.8.0-bg-removal';
 const ASSETS = ['./', './index.html', './secure-store.js', './push-config.js', './push.js', './theme-v3.css', './identity-v4.css', './identity-v6.css', './support.html', './category-products.webp', './privacy.html', './terms.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 try {

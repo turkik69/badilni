@@ -246,13 +246,13 @@
   .intro-card{background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:20px;}
   .intro-card p{font-size:13.5px; color:var(--ink); line-height:1.85; margin:0;}
 </style>
-<link rel="manifest" href="manifest.webmanifest?v=6.7.0">
+<link rel="manifest" href="manifest.webmanifest?v=6.8.0">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="stylesheet" href="theme-v3.css?v=6.7.0">
-<link rel="stylesheet" href="identity-v4.css?v=6.7.0">
-<link rel="stylesheet" href="identity-v6.css?v=6.7.0">
-<script src="push.js?v=6.7.0"></script>
+<link rel="stylesheet" href="theme-v3.css?v=6.8.0">
+<link rel="stylesheet" href="identity-v4.css?v=6.8.0">
+<link rel="stylesheet" href="identity-v6.css?v=6.8.0">
+<script src="push.js?v=6.8.0"></script>
 </head>
 <body>
 <div id="frame"><div class="splash" role="status" aria-label="بادلني"><div class="splash-logo"><span class="splash-glow"></span><span class="splash-orbit"></span><svg class="splash-swap" viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><g class="splash-arrow splash-arrow-a"><path d="M27 43h57"/><path d="m68 28 17 15-17 15"/></g><g class="splash-arrow splash-arrow-b"><path d="M93 77H36"/><path d="m52 62-17 15 17 15"/></g><circle class="splash-dot" cx="60" cy="60" r="4.5"/></svg></div><div class="word">بادلني</div><div class="splash-tag">بادِل ما عندك بما تحتاج</div><span class="splash-bar"><i></i></span></div></div>
@@ -751,6 +751,219 @@ async function compressItemPhoto(file){
     return blob && blob.size < file.size ? blob : (scale < 1 && blob ? blob : file);
   }catch(_){ return file; }
 }
+/* ---- v6.8: optional on-device background removal for product photos ----
+   The user is asked per photo: remove the background for a clean product
+   shot, or keep the photo exactly as taken. Removal runs entirely in the
+   browser (IMG.LY ISNet, small model) — the photo is never sent to a
+   background-removal service; only the model files are downloaded once
+   (~40MB) and cached by the browser. Result is a transparent cut-out
+   trimmed and centred on a 4/3 frame, displayed over the app's ivory
+   card background. If removal fails or looks wrong, the before/after
+   preview lets the user keep the original instead. */
+let bgRemovalLibPromise = null;
+function loadBgRemovalLib(){
+  if (!bgRemovalLibPromise){
+    bgRemovalLibPromise = import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm')
+      .then(m => m.removeBackground || m.default);
+    bgRemovalLibPromise.catch(()=>{ bgRemovalLibPromise = null; });
+  }
+  return bgRemovalLibPromise;
+}
+async function scaledPhotoBlob(file, maxSide, type, quality){
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  if (bitmap.close) bitmap.close();
+  const blob = await new Promise(r => canvas.toBlob(r, type, quality));
+  if (!blob) throw new Error('encode');
+  return blob;
+}
+async function polishCutout(cutBlob){
+  const bitmap = await createImageBitmap(cutBlob);
+  const scale = Math.min(1, 1400 / Math.max(bitmap.width, bitmap.height));
+  const W = Math.max(1, Math.round(bitmap.width * scale));
+  const H = Math.max(1, Math.round(bitmap.height * scale));
+  const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+  const cx = canvas.getContext('2d', {willReadFrequently:true});
+  cx.drawImage(bitmap, 0, 0, W, H);
+  if (bitmap.close) bitmap.close();
+  const img = cx.getImageData(0, 0, W, H), d = img.data;
+  let covered = 0;
+  for (let i = 3; i < d.length; i += 4){
+    const a = d[i] / 255;
+    d[i] = Math.max(0, Math.min(1, (a - 0.32) / 0.45)) * 255; /* firmer, cleaner edges */
+    if (d[i] > 12) covered++;
+  }
+  const coverage = covered / (W * H);
+  if (coverage < 0.01 || coverage > 0.985) throw new Error('no-subject');
+  cx.putImageData(img, 0, 0);
+  /* Keep only the largest connected subject; drop stray background blobs. */
+  const MW = 256, MH = Math.max(1, Math.round(256 * H / W));
+  const mc = document.createElement('canvas'); mc.width = MW; mc.height = MH;
+  const mx = mc.getContext('2d', {willReadFrequently:true});
+  mx.drawImage(canvas, 0, 0, MW, MH);
+  const md = mx.getImageData(0, 0, MW, MH).data;
+  const lab = new Int32Array(MW * MH).fill(-1);
+  let best = -1, bestSize = 0, cur = 0;
+  for (let p = 0; p < MW * MH; p++){
+    if (md[p * 4 + 3] < 110 || lab[p] >= 0) continue;
+    const stack = [p]; lab[p] = cur; let size = 0;
+    while (stack.length){
+      const q = stack.pop(); size++;
+      const x = q % MW, y = (q / MW) | 0;
+      const nb = [x > 0 ? q - 1 : -1, x < MW - 1 ? q + 1 : -1, y > 0 ? q - MW : -1, y < MH - 1 ? q + MW : -1];
+      for (const n of nb) if (n >= 0 && lab[n] < 0 && md[n * 4 + 3] >= 110){ lab[n] = cur; stack.push(n); }
+    }
+    if (size > bestSize){ bestSize = size; best = cur; }
+    cur++;
+  }
+  if (best >= 0 && cur > 1){
+    const keep = document.createElement('canvas'); keep.width = MW; keep.height = MH;
+    const kx = keep.getContext('2d');
+    const kd = kx.createImageData(MW, MH);
+    for (let p = 0; p < MW * MH; p++){
+      kd.data[p * 4] = kd.data[p * 4 + 1] = kd.data[p * 4 + 2] = 255;
+      kd.data[p * 4 + 3] = lab[p] === best ? 255 : 0;
+    }
+    kx.putImageData(kd, 0, 0);
+    cx.globalCompositeOperation = 'destination-in';
+    cx.imageSmoothingEnabled = true;
+    cx.drawImage(keep, 0, 0, W, H);
+    cx.globalCompositeOperation = 'source-over';
+  }
+  /* Trim transparent margins, then centre the product on a clean 4/3 frame. */
+  const finalData = cx.getImageData(0, 0, W, H).data;
+  let minX = W, minY = H, maxX = -1, maxY = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
+    if (finalData[(y * W + x) * 4 + 3] > 12){
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }
+  }
+  if (maxX < 0) throw new Error('no-subject');
+  const bw = maxX - minX + 1, bh = maxY - minY + 1;
+  const FW = 1200, FH = 900, pad = 0.055;
+  const fit = Math.min(FW * (1 - pad * 2) / bw, FH * (1 - pad * 2) / bh);
+  const dw = Math.round(bw * fit), dh = Math.round(bh * fit);
+  const frame = document.createElement('canvas'); frame.width = FW; frame.height = FH;
+  const fx = frame.getContext('2d');
+  fx.imageSmoothingEnabled = true; fx.imageSmoothingQuality = 'high';
+  fx.drawImage(canvas, minX, minY, bw, bh, Math.round((FW - dw) / 2), Math.round((FH - dh) / 2), dw, dh);
+  let blob = await new Promise(r => frame.toBlob(r, 'image/webp', 0.92));
+  if (blob && blob.type === 'image/webp') return {blob, ext:'webp', contentType:'image/webp'};
+  blob = await new Promise(r => frame.toBlob(r, 'image/png'));
+  if (!blob) throw new Error('encode');
+  return {blob, ext:'png', contentType:'image/png'};
+}
+async function cleanProductPhoto(file, onProgress){
+  const removeBackground = await loadBgRemovalLib();
+  let input = file;
+  try{ input = await scaledPhotoBlob(file, 1280, 'image/jpeg', 0.9); }catch(_){}
+  const cut = await removeBackground(input, {
+    model: 'isnet_quint8', device: 'cpu',
+    output: {format:'image/png', type:'foreground'},
+    progress: (key, current, total) => { if (onProgress) onProgress(key, current, total); }
+  });
+  return polishCutout(cut);
+}
+function askPhotoBackgroundChoice(file, index, total){
+  return new Promise(resolve => {
+    const originalUrl = URL.createObjectURL(file);
+    let cleanUrl = '', cleanResult = null, settled = false;
+    const overlay = document.createElement('div');
+    overlay.className = 'bg-choice-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', 'اختيار خلفية صورة المنتج');
+    document.body.appendChild(overlay);
+    const finish = value => {
+      if (settled) return; settled = true;
+      overlay.remove();
+      URL.revokeObjectURL(originalUrl);
+      if (cleanUrl) URL.revokeObjectURL(cleanUrl);
+      resolve(value);
+    };
+    const applyAllChecked = () => !!overlay.querySelector('#bg-apply-all')?.checked;
+    function showAsk(){
+      overlay.innerHTML = `<div class="bg-choice-sheet">
+        <div class="bg-choice-count">صورة ${index + 1} من ${total}</div>
+        <h3>كيف تريد عرض صورة منتجك؟</h3>
+        <div class="bg-choice-preview"><img src="${originalUrl}" alt="صورة منتجك كما صُوّرت"></div>
+        <button type="button" class="bg-choice-primary" id="bg-remove">✨ إزالة الخلفية وعرضه نظيفًا</button>
+        <button type="button" class="bg-choice-ghost" id="bg-keep">تركها كما صُوّرت</button>
+        ${total > 1 ? `<label class="bg-choice-apply"><input type="checkbox" id="bg-apply-all"> تطبيق اختياري على بقية الصور</label>` : ''}
+        <p class="bg-choice-note">إزالة الخلفية تتم على جهازك، ولا تُرسل صورتك إلى خدمة خارجية. أول مرة قد يستغرق تجهيز الأداة قليلًا.</p>
+        <button type="button" class="bg-choice-skip" id="bg-skip">إلغاء هذه الصورة</button>
+      </div>`;
+      overlay.querySelector('#bg-keep').onclick = () => finish({kind:'original', applyAll:applyAllChecked()});
+      overlay.querySelector('#bg-skip').onclick = () => finish({kind:'skip', applyAll:false});
+      overlay.querySelector('#bg-remove').onclick = () => {
+        const applyAll = applyAllChecked();
+        showProcessing(applyAll);
+      };
+    }
+    async function showProcessing(applyAll){
+      overlay.innerHTML = `<div class="bg-choice-sheet">
+        <div class="bg-choice-count">صورة ${index + 1} من ${total}</div>
+        <h3>جارٍ إزالة الخلفية…</h3>
+        <div class="bg-choice-preview"><img src="${originalUrl}" alt="صورة منتجك"></div>
+        <div class="bg-choice-bar"><i id="bg-bar-fill"></i></div>
+        <p class="bg-choice-note" id="bg-progress-text">نجهّز أداة الإزالة على جهازك…</p>
+      </div>`;
+      const fill = overlay.querySelector('#bg-bar-fill');
+      const text = overlay.querySelector('#bg-progress-text');
+      try{
+        cleanResult = await cleanProductPhoto(file, (key, current, totalBytes) => {
+          if (totalBytes > 0){
+            const pct = Math.min(100, Math.round(current / totalBytes * 100));
+            if (fill) fill.style.width = pct + '%';
+            if (text) text.textContent = String(key).startsWith('fetch')
+              ? 'ننزّل أداة الإزالة لأول مرة (' + pct + '٪) — بعدها تصير أسرع…'
+              : 'نزيل الخلفية على جهازك (' + pct + '٪)…';
+          }
+        });
+        if (fill) fill.style.width = '100%';
+        cleanUrl = URL.createObjectURL(cleanResult.blob);
+        showCompare(applyAll);
+      }catch(_){
+        showError(applyAll);
+      }
+    }
+    function showCompare(applyAll){
+      overlay.innerHTML = `<div class="bg-choice-sheet">
+        <div class="bg-choice-count">صورة ${index + 1} من ${total}</div>
+        <h3>هذه صورتك بدون خلفية ✨</h3>
+        <div class="bg-compare">
+          <figure><img src="${originalUrl}" alt="قبل إزالة الخلفية"><figcaption>قبل</figcaption></figure>
+          <figure class="clean"><img src="${cleanUrl}" alt="بعد إزالة الخلفية"><figcaption>بعد</figcaption></figure>
+        </div>
+        <button type="button" class="bg-choice-primary" id="bg-accept">اعتماد الصورة النظيفة</button>
+        <button type="button" class="bg-choice-ghost" id="bg-use-original">استخدام الأصلية كما هي</button>
+        <p class="bg-choice-note">إذا لم تعجبك النتيجة، الأصلية ما زالت متاحة ولن تخسرها.</p>
+      </div>`;
+      overlay.querySelector('#bg-accept').onclick = () => finish({kind:'clean', applyAll, ...cleanResult});
+      overlay.querySelector('#bg-use-original').onclick = () => finish({kind:'original', applyAll:false});
+    }
+    function showError(applyAll){
+      overlay.innerHTML = `<div class="bg-choice-sheet">
+        <div class="bg-choice-count">صورة ${index + 1} من ${total}</div>
+        <h3>تعذّرت إزالة الخلفية هذه المرة</h3>
+        <div class="bg-choice-preview"><img src="${originalUrl}" alt="صورة منتجك"></div>
+        <p class="bg-choice-note">قد يكون السبب الاتصال أو صعوبة تمييز المنتج عن الخلفية. جرّب صورة يكون فيها المنتج قريبًا ويملأ الإطار، أو استخدم الأصلية.</p>
+        <button type="button" class="bg-choice-primary" id="bg-retry">إعادة المحاولة</button>
+        <button type="button" class="bg-choice-ghost" id="bg-use-original">استخدام الأصلية كما هي</button>
+        <button type="button" class="bg-choice-skip" id="bg-skip">إلغاء هذه الصورة</button>
+      </div>`;
+      overlay.querySelector('#bg-retry').onclick = () => showProcessing(applyAll);
+      overlay.querySelector('#bg-use-original').onclick = () => finish({kind:'original', applyAll:false});
+      overlay.querySelector('#bg-skip').onclick = () => finish({kind:'skip', applyAll:false});
+    }
+    showAsk();
+  });
+}
 async function handlePhotoSelect(e){
   const files = [...(e.target.files || [])];
   e.target.value = '';
@@ -760,20 +973,40 @@ async function handlePhotoSelect(e){
   const chosen = files.slice(0, slots);
   if (files.length > slots) alert('يمكنك إضافة ' + MAX_ITEM_PHOTOS + ' صور كحد أقصى، أخذنا أول ' + slots + ' منها');
   syncAddDraft();
-  state.uploading = true; render();
-  let failed = 0;
-  for (const file of chosen){
+  let failed = 0, cleanFailed = 0, applyMode = null;
+  for (let i = 0; i < chosen.length; i++){
+    const file = chosen[i];
+    let prepared = null;
     try{
-      const blob = await compressItemPhoto(file);
+      if (applyMode === 'clean'){
+        state.uploading = true; render();
+        try{ prepared = await cleanProductPhoto(file); }
+        catch(_){ cleanFailed++; prepared = null; }
+      }
+      if (!prepared && applyMode !== 'original'){
+        if (applyMode === 'clean'){
+          prepared = {blob: await compressItemPhoto(file), ext:'jpg', contentType:'image/jpeg'};
+        } else {
+          const choice = await askPhotoBackgroundChoice(file, i, chosen.length);
+          if (choice.kind === 'skip') continue;
+          if (choice.applyAll) applyMode = choice.kind;
+          prepared = choice.kind === 'clean'
+            ? {blob: choice.blob, ext: choice.ext, contentType: choice.contentType}
+            : {blob: await compressItemPhoto(file), ext:'jpg', contentType:'image/jpeg'};
+        }
+      }
+      if (!prepared) prepared = {blob: await compressItemPhoto(file), ext:'jpg', contentType:'image/jpeg'};
+      state.uploading = true; render();
       const uid = state.session.user.id;
-      const path = `${uid}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
-      const { error } = await sb.storage.from('item-photos').upload(path, blob, {contentType:'image/jpeg'});
+      const path = `${uid}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${prepared.ext}`;
+      const { error } = await sb.storage.from('item-photos').upload(path, prepared.blob, {contentType: prepared.contentType});
       if (error) throw error;
       const { data: pub } = sb.storage.from('item-photos').getPublicUrl(path);
       state.newPhotos.push(pub.publicUrl);
     }catch(_){ failed++; }
+    state.uploading = false; syncAddDraft(); render();
   }
-  state.uploading = false; render();
+  if (cleanFailed) alert('تعذّرت إزالة خلفية ' + cleanFailed + ' من الصور، فرفعناها كما صُوّرت');
   if (failed) alert('تعذّر رفع ' + failed + ' من الصور، تحقق من اتصالك وحاول مرة أخرى');
 }
 function removeNewPhoto(i){ syncAddDraft(); state.newPhotos.splice(i,1); render(); }
@@ -1581,7 +1814,7 @@ function renderAddForm(){
     <form id="add-form">
       ${step===0?`<div class="form-section"><div class="sec-label">اختر القسم الأقرب لغرضك</div><div class="cat-grid">${catChips}</div><p class="form-tip">يمكنك تغييره قبل نشر الإعلان. لا يشترط أن يطابق القسم ما تريده بالمقابل.</p></div>`:''}
       ${step===1?`<div class="form-section"><div class="sec-label">${icon('camera',17)} صور الغرض <span class="photo-limit">${state.newPhotos.length} / ${MAX_ITEM_PHOTOS}</span></div>
-        <p class="form-tip">أضف حتى ${MAX_ITEM_PHOTOS} صور من زوايا مختلفة — أمامية وخلفية وقريبة لأي ملاحظة — حتى يستعرض المبادل غرضك من كل جانب. الصورة الأولى هي الرئيسية.</p>
+        <p class="form-tip">أضف حتى ${MAX_ITEM_PHOTOS} صور من زوايا مختلفة — أمامية وخلفية وقريبة لأي ملاحظة — حتى يستعرض المبادل غرضك من كل جانب. الصورة الأولى هي الرئيسية. وعند اختيار كل صورة سنسألك: إزالة خلفيتها لعرض نظيف، أو تركها كما صُوّرت.</p>
         <div class="photo-grid">${state.newPhotos.map((u,i)=>`<div class="photo-tile ${i===0?'main':''}"><img src="${safeImageUrl(u)}" alt="صورة ${i+1} للغرض">${i===0?'<span class="photo-main-badge">الرئيسية</span>':`<button type="button" class="photo-main-btn" onclick="makeMainPhoto(${i})">اجعلها الرئيسية</button>`}<button type="button" class="photo-remove" onclick="removeNewPhoto(${i})" aria-label="حذف الصورة">×</button><span class="photo-move"><button type="button" onclick="moveNewPhoto(${i},-1)" aria-label="تقديم الصورة">›</button><button type="button" onclick="moveNewPhoto(${i},1)" aria-label="تأخير الصورة">‹</button></span></div>`).join('')}${state.newPhotos.length<MAX_ITEM_PHOTOS?`<button type="button" class="photo-add-tile" id="photo-upload-box">${state.uploading?'جارٍ رفع الصور...':`${icon('camera',30)}<span>أضف صورًا</span><small>من عدة جوانب</small>`}</button>`:''}</div>
         <input type="file" id="photo-input" accept="image/*" multiple style="display:none"></div>
         <div class="form-section"><div class="sec-label">${icon('box',17)} معلومات الغرض</div><div class="field"><label for="f-title">عنوان الغرض</label><input id="f-title" required maxlength="100" value="${escapeHtml(d.title)}" placeholder="مثال: ساعة ذكية بحالة ممتازة"></div>
@@ -1781,7 +2014,7 @@ function escapeHtml(s){ const d=document.createElement('div'); d.textContent = s
 
 if ('serviceWorker' in navigator) window.addEventListener('load', async () => {
   try {
-    const reg = await navigator.serviceWorker.register('./sw.js?v=6.7.0', {scope:'./', updateViaCache:'none'});
+    const reg = await navigator.serviceWorker.register('./sw.js?v=6.8.0', {scope:'./', updateViaCache:'none'});
     await reg.update();
     const activateUpdate = worker => {
       if (worker && worker.state === 'installed' && navigator.serviceWorker.controller) worker.postMessage({type:'SKIP_WAITING'});
@@ -1793,7 +2026,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', async () => {
       if (worker) worker.addEventListener('statechange', () => activateUpdate(worker));
     });
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      const key='badilni-pwa-reloaded-6.7.0';
+      const key='badilni-pwa-reloaded-6.8.0';
       if (!sessionStorage.getItem(key)){ sessionStorage.setItem(key,'1'); location.reload(); }
     });
   } catch (_) {}
