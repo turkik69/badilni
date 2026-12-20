@@ -304,3 +304,18 @@ main{overscroll-behavior:contain}
   nav.tabbar::after{content:"";position:absolute;top:calc(100% - 1px);left:0;right:0;height:220px;background:#fff8ec;pointer-events:none}
   main{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 }
+
+/* v6.4.0 — Add-item flow was stuck: theme-v3's installed-app rule
+   (html.installed-app main, higher specificity) cut main's bottom padding
+   to 18px, so the fixed tab bar covered the «متابعة» button and every tap
+   landed on the tab bar's «أضف» instead of advancing the step. Restore the
+   clearance with matching specificity, and keep the step actions sticky
+   above the tab bar so they are always visible and tappable. */
+@media (max-width:759px){
+  html.installed-app main{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+  .listing-form-actions{
+    position:sticky;bottom:calc(104px + env(safe-area-inset-bottom));z-index:5;
+    margin:18px -4px 10px;padding:10px 4px;
+    background:linear-gradient(180deg,rgba(244,247,249,0),#f4f7f9 38%);
+  }
+}

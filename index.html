@@ -246,13 +246,13 @@
   .intro-card{background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:20px;}
   .intro-card p{font-size:13.5px; color:var(--ink); line-height:1.85; margin:0;}
 </style>
-<link rel="manifest" href="manifest.webmanifest?v=6.3.0">
+<link rel="manifest" href="manifest.webmanifest?v=6.4.0">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="stylesheet" href="theme-v3.css?v=6.3.0">
-<link rel="stylesheet" href="identity-v4.css?v=6.3.0">
-<link rel="stylesheet" href="identity-v6.css?v=6.3.0">
-<script src="push.js?v=6.3.0"></script>
+<link rel="stylesheet" href="theme-v3.css?v=6.4.0">
+<link rel="stylesheet" href="identity-v4.css?v=6.4.0">
+<link rel="stylesheet" href="identity-v6.css?v=6.4.0">
+<script src="push.js?v=6.4.0"></script>
 </head>
 <body>
 <div id="frame"><div class="splash" role="status" aria-label="بادلني"><div class="splash-logo"><span class="splash-glow"></span><span class="splash-orbit"></span><svg class="splash-swap" viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><g class="splash-arrow splash-arrow-a"><path d="M27 43h57"/><path d="m68 28 17 15-17 15"/></g><g class="splash-arrow splash-arrow-b"><path d="M93 77H36"/><path d="m52 62-17 15 17 15"/></g><circle class="splash-dot" cx="60" cy="60" r="4.5"/></svg></div><div class="word">بادلني</div><div class="splash-tag">بادِل ما عندك بما تحتاج</div><span class="splash-bar"><i></i></span></div></div>
@@ -776,7 +776,7 @@ function selectListingSubtype(){ syncAddDraft(); render(); }
 function goAddStep(next){
   syncAddDraft();
   if(next>0&&!state.selectedCat){alert('اختر فئة الغرض أولاً');return;}
-  if(next>1&&(!state.addDraft.title.trim()||(CATEGORY_SUBTYPES[state.selectedCat]?.length&&!state.addDraft.details.subtype))){alert('أكمل عنوان الغرض والتصنيف الداخلي');return;}
+  if(next>1&&(!state.addDraft.title.trim()||(CATEGORY_SUBTYPES[state.selectedCat]?.length&&!state.addDraft.details.subtype))){alert('أكمل عنوان الغرض والتصنيف الداخلي');document.getElementById(!state.addDraft.title.trim()?'f-title':'f-subtype')?.focus();return;}
   state.addStep=Math.max(0,Math.min(3,next));
   state.scrollPositions.add=0;render();
 }
@@ -801,14 +801,21 @@ async function handleAddItem(e){
     status: 'available', visibility: 'public'
   };
   if (!payload.title || !payload.condition || (CATEGORY_SUBTYPES[state.selectedCat]?.length&&!d.details.subtype)){ alert('أكمل عنوان الغرض والتصنيف'); state.addStep=1;render();return; }
-  const operation = state.editingItemId
-    ? sb.from('items').update(payload).eq('id', state.editingItemId).eq('owner_id', uid)
-    : sb.from('items').insert(payload);
-  const { error } = await operation;
-  if (error){ alert('حدث خطأ: ' + error.message); return; }
+  if(state.publishing) return;
+  state.publishing = true; render();
+  try{
+    const operation = state.editingItemId
+      ? sb.from('items').update(payload).eq('id', state.editingItemId).eq('owner_id', uid)
+      : sb.from('items').insert(payload);
+    const { error } = await operation;
+    if (error){ alert('تعذّر نشر الغرض: ' + error.message); return; }
+  }catch(err){ alert('تعذّر نشر الغرض، تحقق من اتصالك وحاول مرة أخرى'); return; }
+  finally{ state.publishing = false; }
+  const wasEditing = !!state.editingItemId;
   state.newPhotoUrl = null; state.selectedCat = null; state.editingItemId = null; state.addStep=0;
   state.addDraft = {title:'',description:'',condition:'good',wantsCategory:'',wantsDescription:'',acceptsPoints:true,details:{}};
   await goTo('mine', {force:true});
+  alert(wasEditing?'تم حفظ تعديلات إعلانك ✅':'تم نشر غرضك بنجاح ✅ ستجده في أغراضي، وسنطابقك تلقائيًا مع من يريده.');
 }
 
 async function handleQuickOfferItem(e){
@@ -1533,7 +1540,7 @@ function renderAddForm(){
         <div class="field"><label for="f-desc">وصف الغرض (اختياري)</label><textarea id="f-desc" maxlength="1000" placeholder="أهم المواصفات، ما يشمله الغرض، وأي ملاحظات على حالته">${escapeHtml(d.description)}</textarea></div></div>`:''}
       ${step===2?`<div class="form-section"><div class="sec-label">${icon('swap',17)} ما الذي ترغب في مبادلته به؟</div><p class="form-tip">اختيارك يوضح رغبتك، ويمكنك استقبال عروض من أي فئة.</p><div class="field"><label for="f-wants-cat">فئة تفضلها (اختياري)</label><select id="f-wants-cat"><option value="" ${!d.wantsCategory?'selected':''}>مفتوح لجميع الفئات</option>${wantsOptions}</select></div><div class="field"><label for="f-wants-desc">تفاصيل ما تبحث عنه (اختياري)</label><textarea id="f-wants-desc" maxlength="500" placeholder="مثال: سماعة لاسلكية بحالة جيدة، أو أي عرض مناسب">${escapeHtml(d.wantsDescription)}</textarea></div><label class="check-row"><input type="checkbox" id="f-points" ${d.acceptsPoints?'checked':''}> أقبل التفاوض على فارق نقاط عند الحاجة</label></div>`:''}
       ${step===3?`<div class="listing-preview"><div class="preview-label">معاينة الإعلان</div><div class="preview-image">${state.newPhotoUrl?`<img src="${safeImageUrl(state.newPhotoUrl)}" alt="صورة غرضك">`:categoryMark(state.selectedCat)}</div><div class="preview-body"><span class="barter-badge">للمبادلة</span><h3>${escapeHtml(d.title)}</h3><p>${escapeHtml(catName(state.selectedCat)||'غرض')} · ${COND_LABEL[d.condition]||'جيد'}</p>${typeSummary({item_details:d.details})?`<p>${escapeHtml(typeSummary({item_details:d.details}))}</p>`:''}${d.description?`<p>${escapeHtml(d.description)}</p>`:''}<div class="preview-wants">${icon('swap',16)} بالمقابل: ${escapeHtml([catName(d.wantsCategory),d.wantsDescription].filter(Boolean).join(' · ')||'مفتوح للعروض')}</div></div></div><p class="form-tip">إذا أردت تغيير شيء، ارجع إلى الخطوة السابقة. سينشر الإعلان عند الضغط على الزر أدناه.</p>`:''}
-      <div class="listing-form-actions">${step>0?`<button class="btn ghost" type="button" onclick="goAddStep(${step-1})">السابق</button>`:''}${step<3?`<button class="btn gold" type="button" onclick="goAddStep(${step+1})">متابعة ${icon('back',17)}</button>`:`<button class="btn gold" type="submit" ${state.uploading?'disabled':''}>${icon(state.editingItemId?'check':'plus',18)} ${state.editingItemId?'حفظ التعديلات':'نشر الغرض'}</button>`}</div>
+      <div class="listing-form-actions">${step>0?`<button class="btn ghost" type="button" onclick="goAddStep(${step-1})">السابق</button>`:''}${step<3?`<button class="btn gold" type="button" onclick="goAddStep(${step+1})">متابعة ${icon('back',17)}</button>`:`<button class="btn gold" type="submit" ${state.uploading||state.publishing?'disabled':''}>${icon(state.editingItemId?'check':'plus',18)} ${state.publishing?'جارٍ النشر...':state.editingItemId?'حفظ التعديلات':'نشر الغرض'}</button>`}</div>
     </form>`;
 }
 
@@ -1724,7 +1731,7 @@ function escapeHtml(s){ const d=document.createElement('div'); d.textContent = s
 
 if ('serviceWorker' in navigator) window.addEventListener('load', async () => {
   try {
-    const reg = await navigator.serviceWorker.register('./sw.js?v=6.3.0', {scope:'./', updateViaCache:'none'});
+    const reg = await navigator.serviceWorker.register('./sw.js?v=6.4.0', {scope:'./', updateViaCache:'none'});
     await reg.update();
     const activateUpdate = worker => {
       if (worker && worker.state === 'installed' && navigator.serviceWorker.controller) worker.postMessage({type:'SKIP_WAITING'});
@@ -1736,7 +1743,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', async () => {
       if (worker) worker.addEventListener('statechange', () => activateUpdate(worker));
     });
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      const key='badilni-pwa-reloaded-6.3.0';
+      const key='badilni-pwa-reloaded-6.4.0';
       if (!sessionStorage.getItem(key)){ sessionStorage.setItem(key,'1'); location.reload(); }
     });
   } catch (_) {}
