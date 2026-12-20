@@ -2,7 +2,7 @@
 
 - الاسم: بادلني — منصة المبادلة
 - الفئة: Shopping (تسوق) / Lifestyle
-- بريد الدعم: turki.k69@gmail.com
+- بريد الدعم: support@byyassmin.com
 - الخصوصية: privacy.html · الشروط: terms.html · الدعم: support.html (تُنشر مع التطبيق على GitHub Pages)
 - التصنيف العمري المقترح: 12+ (محتوى مستخدمين ومحادثات؛ التطبيق نفسه يشترط 13+ عند التسجيل)
 
