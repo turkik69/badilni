@@ -337,3 +337,17 @@ header.topbar,header.topbar-dashboard{
 .preview-home-head::after{display:none;content:none}
 .auth-brand-panel{background:#083f4d!important;background-image:none!important;box-shadow:none}
 .splash{background:#083f4d;background-image:none}
+
+/* ===== v6.6.0 — «متابعة» in normal flow, never floating mid-screen =====
+   The v6.4 sticky rule (bottom:104px) pulled the step actions up into
+   the viewport while the category cards below them were still in flow,
+   so the bar sat mid-screen covering رياضة/أخرى. The actions now sit
+   naturally after the step content in every step; main's bottom
+   clearance (124px + safe-area) keeps them fully above the fixed tab
+   bar when scrolled to the end, tappable and covering nothing. */
+@media (max-width:759px){
+  .listing-form-actions{
+    position:static;bottom:auto;z-index:auto;
+    margin:18px 0 6px;padding:0;background:none;
+  }
+}

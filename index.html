@@ -246,13 +246,13 @@
   .intro-card{background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:20px;}
   .intro-card p{font-size:13.5px; color:var(--ink); line-height:1.85; margin:0;}
 </style>
-<link rel="manifest" href="manifest.webmanifest?v=6.5.0">
+<link rel="manifest" href="manifest.webmanifest?v=6.6.0">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="stylesheet" href="theme-v3.css?v=6.5.0">
-<link rel="stylesheet" href="identity-v4.css?v=6.5.0">
-<link rel="stylesheet" href="identity-v6.css?v=6.5.0">
-<script src="push.js?v=6.5.0"></script>
+<link rel="stylesheet" href="theme-v3.css?v=6.6.0">
+<link rel="stylesheet" href="identity-v4.css?v=6.6.0">
+<link rel="stylesheet" href="identity-v6.css?v=6.6.0">
+<script src="push.js?v=6.6.0"></script>
 </head>
 <body>
 <div id="frame"><div class="splash" role="status" aria-label="بادلني"><div class="splash-logo"><span class="splash-glow"></span><span class="splash-orbit"></span><svg class="splash-swap" viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><g class="splash-arrow splash-arrow-a"><path d="M27 43h57"/><path d="m68 28 17 15-17 15"/></g><g class="splash-arrow splash-arrow-b"><path d="M93 77H36"/><path d="m52 62-17 15 17 15"/></g><circle class="splash-dot" cx="60" cy="60" r="4.5"/></svg></div><div class="word">بادلني</div><div class="splash-tag">بادِل ما عندك بما تحتاج</div><span class="splash-bar"><i></i></span></div></div>
@@ -1731,7 +1731,7 @@ function escapeHtml(s){ const d=document.createElement('div'); d.textContent = s
 
 if ('serviceWorker' in navigator) window.addEventListener('load', async () => {
   try {
-    const reg = await navigator.serviceWorker.register('./sw.js?v=6.5.0', {scope:'./', updateViaCache:'none'});
+    const reg = await navigator.serviceWorker.register('./sw.js?v=6.6.0', {scope:'./', updateViaCache:'none'});
     await reg.update();
     const activateUpdate = worker => {
       if (worker && worker.state === 'installed' && navigator.serviceWorker.controller) worker.postMessage({type:'SKIP_WAITING'});
@@ -1743,7 +1743,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', async () => {
       if (worker) worker.addEventListener('statechange', () => activateUpdate(worker));
     });
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      const key='badilni-pwa-reloaded-6.5.0';
+      const key='badilni-pwa-reloaded-6.6.0';
       if (!sessionStorage.getItem(key)){ sessionStorage.setItem(key,'1'); location.reload(); }
     });
   } catch (_) {}
