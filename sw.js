@@ -1,4 +1,4 @@
-const CACHE = 'badilni-v6.8.0-bg-removal';
+const CACHE = 'badilni-v6.9.0-bg-ios-fix';
 const ASSETS = ['./', './index.html', './secure-store.js', './push-config.js', './push.js', './theme-v3.css', './identity-v4.css', './identity-v6.css', './support.html', './category-products.webp', './privacy.html', './terms.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 try {
@@ -20,6 +20,10 @@ self.addEventListener('activate', event => event.waitUntil(caches.keys().then(ke
 self.addEventListener('message', event => { if (event.data?.type === 'SKIP_WAITING') self.skipWaiting(); });
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
+  /* Never intercept cross-origin requests: model/CDN downloads for
+     background removal must go straight to the network, not through
+     the service worker's no-store clone path (heavy on iOS Safari). */
+  if (new URL(event.request.url).origin !== self.location.origin) return;
   const freshRequest = new Request(event.request, {cache:'no-store'});
   event.respondWith(fetch(freshRequest).then(response => {
     const copy = response.clone();

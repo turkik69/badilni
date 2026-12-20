@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="بادلني">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://badilni.turki-k69.workers.dev https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; worker-src 'self' blob:; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://www.gstatic.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://cas-bridge.xethub.hf.co https://*.hf.co https://staticimgly.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://badilni.turki-k69.workers.dev https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; worker-src 'self' blob:; base-uri 'self'; form-action 'self'">
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%230E5A61'/%3E%3Cpath d='M10 16h16M22 12l4 4-4 4' stroke='%23E65F69' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M30 24H14M18 28l-4-4 4-4' stroke='%23FFD8CF' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -246,13 +246,13 @@
   .intro-card{background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:20px;}
   .intro-card p{font-size:13.5px; color:var(--ink); line-height:1.85; margin:0;}
 </style>
-<link rel="manifest" href="manifest.webmanifest?v=6.8.0">
+<link rel="manifest" href="manifest.webmanifest?v=6.9.0">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="stylesheet" href="theme-v3.css?v=6.8.0">
-<link rel="stylesheet" href="identity-v4.css?v=6.8.0">
-<link rel="stylesheet" href="identity-v6.css?v=6.8.0">
-<script src="push.js?v=6.8.0"></script>
+<link rel="stylesheet" href="theme-v3.css?v=6.9.0">
+<link rel="stylesheet" href="identity-v4.css?v=6.9.0">
+<link rel="stylesheet" href="identity-v6.css?v=6.9.0">
+<script src="push.js?v=6.9.0"></script>
 </head>
 <body>
 <div id="frame"><div class="splash" role="status" aria-label="بادلني"><div class="splash-logo"><span class="splash-glow"></span><span class="splash-orbit"></span><svg class="splash-swap" viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><g class="splash-arrow splash-arrow-a"><path d="M27 43h57"/><path d="m68 28 17 15-17 15"/></g><g class="splash-arrow splash-arrow-b"><path d="M93 77H36"/><path d="m52 62-17 15 17 15"/></g><circle class="splash-dot" cx="60" cy="60" r="4.5"/></svg></div><div class="word">بادلني</div><div class="splash-tag">بادِل ما عندك بما تحتاج</div><span class="splash-bar"><i></i></span></div></div>
@@ -751,15 +751,26 @@ async function compressItemPhoto(file){
     return blob && blob.size < file.size ? blob : (scale < 1 && blob ? blob : file);
   }catch(_){ return file; }
 }
-/* ---- v6.8: optional on-device background removal for product photos ----
+/* ---- v6.9: optional on-device background removal for product photos ----
+   Root cause of the v6.8 failure on Turki's iPhone: the page CSP
+   (script-src 'self' ... gstatic) blocked the jsDelivr module import
+   and WebAssembly compilation outright, so removal could never run.
+   CSP now allows jsDelivr scripts, wasm compilation, and model
+   downloads from Hugging Face / IMG.LY CDNs only. */
+/*
    The user is asked per photo: remove the background for a clean product
    shot, or keep the photo exactly as taken. Removal runs entirely in the
-   browser (IMG.LY ISNet, small model) — the photo is never sent to a
-   background-removal service; only the model files are downloaded once
-   (~40MB) and cached by the browser. Result is a transparent cut-out
-   trimmed and centred on a 4/3 frame, displayed over the app's ivory
-   card background. If removal fails or looks wrong, the before/after
-   preview lets the user keep the original instead. */
+   browser; the photo is never sent to a background-removal service, only
+   model files are downloaded once and cached by the browser.
+   v6.8 used IMG.LY ISNet, which forces multi-threaded WASM
+   (numThreads = hardwareConcurrency). On iPhone Safari without
+   cross-origin isolation/SharedArrayBuffer that session fails, so Turki
+   only saw the generic error. v6.9 primary engine is RMBG-1.4 (q8)
+   via transformers.js pinned to a SINGLE WASM thread with no worker
+   proxy, which is the configuration that runs on iOS Safari; IMG.LY
+   remains as a fallback engine. Input is downscaled to 1024px first
+   to bound memory. Result is a transparent cut-out trimmed and centred
+   on a 4/3 frame over the app's ivory card background. */
 let bgRemovalLibPromise = null;
 function loadBgRemovalLib(){
   if (!bgRemovalLibPromise){
@@ -769,8 +780,77 @@ function loadBgRemovalLib(){
   }
   return bgRemovalLibPromise;
 }
+let bgSegmenterPromise = null, bgProgressHandler = null;
+function loadBgSegmenter(){
+  if (!bgSegmenterPromise){
+    bgSegmenterPromise = (async () => {
+      const {pipeline, env} = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js');
+      env.allowLocalModels = false;
+      env.backends.onnx.wasm.numThreads = 1; /* iOS Safari: no SharedArrayBuffer */
+      env.backends.onnx.wasm.proxy = false;
+      env.backends.onnx.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/';
+      return pipeline('background-removal', 'briaai/RMBG-1.4', {
+        dtype: 'q8', device: 'wasm',
+        progress_callback: info => {
+          if (!bgProgressHandler) return;
+          if (info && info.status === 'progress' && info.total > 0)
+            bgProgressHandler('fetch:model', info.loaded || 0, info.total);
+          else if (info && (info.status === 'ready' || info.status === 'done'))
+            bgProgressHandler('compute', 0, 0);
+        }
+      });
+    })();
+    bgSegmenterPromise.catch(()=>{ bgSegmenterPromise = null; });
+  }
+  return bgSegmenterPromise;
+}
+function withBgTimeout(promise, ms){
+  return Promise.race([promise, new Promise((_, reject) =>
+    setTimeout(() => reject(new Error('bg-timeout')), ms))]);
+}
+async function removeBgRmbg(input, onProgress){
+  bgProgressHandler = onProgress || null;
+  const segmenter = await withBgTimeout(loadBgSegmenter(), 180000);
+  if (onProgress) onProgress('compute', 0, 0);
+  const url = URL.createObjectURL(input);
+  try{
+    const out = await withBgTimeout(segmenter(url), 180000);
+    const img = Array.isArray(out) ? out[0] : out;
+    if (!img || typeof img.toBlob !== 'function') throw new Error('bg-engine');
+    return await img.toBlob('image/png');
+  }finally{ URL.revokeObjectURL(url); }
+}
+async function removeBgImgly(input, onProgress){
+  const removeBackground = await loadBgRemovalLib();
+  return withBgTimeout(removeBackground(input, {
+    model: 'isnet_quint8', device: 'cpu',
+    output: {format:'image/png', type:'foreground'},
+    progress: (key, current, total) => { if (onProgress) onProgress(key, current, total); }
+  }), 180000);
+}
+function bgErrorReason(err){
+  const msg = String((err && (err.message || err.name)) || err || '').toLowerCase();
+  if (msg.includes('no-subject')) return 'subject';
+  if (msg.includes('bg-timeout') || msg.includes('timeout')) return 'timeout';
+  if (msg.includes('memory') || msg.includes('allocation') || msg.includes('oom') || msg.includes('abort')) return 'memory';
+  if (msg.includes('fetch') || msg.includes('network') || msg.includes('load') || msg.includes('import') || msg.includes('chunk')) return 'download';
+  return 'engine';
+}
 async function scaledPhotoBlob(file, maxSide, type, quality){
-  const bitmap = await createImageBitmap(file);
+  let bitmap;
+  try{ bitmap = await createImageBitmap(file); }
+  catch(_){
+    const url = URL.createObjectURL(file);
+    try{
+      bitmap = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = url;
+      });
+      bitmap.width = bitmap.naturalWidth; bitmap.height = bitmap.naturalHeight;
+    }finally{ setTimeout(() => URL.revokeObjectURL(url), 4000); }
+  }
   const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(bitmap.width * scale));
@@ -807,7 +887,7 @@ async function polishCutout(cutBlob){
   mx.drawImage(canvas, 0, 0, MW, MH);
   const md = mx.getImageData(0, 0, MW, MH).data;
   const lab = new Int32Array(MW * MH).fill(-1);
-  let best = -1, bestSize = 0, cur = 0;
+  let best = -1, bestSize = 0, cur = 0; const compSizes = [];
   for (let p = 0; p < MW * MH; p++){
     if (md[p * 4 + 3] < 110 || lab[p] >= 0) continue;
     const stack = [p]; lab[p] = cur; let size = 0;
@@ -817,6 +897,7 @@ async function polishCutout(cutBlob){
       const nb = [x > 0 ? q - 1 : -1, x < MW - 1 ? q + 1 : -1, y > 0 ? q - MW : -1, y < MH - 1 ? q + MW : -1];
       for (const n of nb) if (n >= 0 && lab[n] < 0 && md[n * 4 + 3] >= 110){ lab[n] = cur; stack.push(n); }
     }
+    compSizes[cur] = size;
     if (size > bestSize){ bestSize = size; best = cur; }
     cur++;
   }
@@ -826,7 +907,7 @@ async function polishCutout(cutBlob){
     const kd = kx.createImageData(MW, MH);
     for (let p = 0; p < MW * MH; p++){
       kd.data[p * 4] = kd.data[p * 4 + 1] = kd.data[p * 4 + 2] = 255;
-      kd.data[p * 4 + 3] = lab[p] === best ? 255 : 0;
+      kd.data[p * 4 + 3] = (lab[p] >= 0 && compSizes[lab[p]] >= bestSize * 0.12) ? 255 : 0;
     }
     kx.putImageData(kd, 0, 0);
     cx.globalCompositeOperation = 'destination-in';
@@ -858,21 +939,26 @@ async function polishCutout(cutBlob){
   if (!blob) throw new Error('encode');
   return {blob, ext:'png', contentType:'image/png'};
 }
-async function cleanProductPhoto(file, onProgress){
-  const removeBackground = await loadBgRemovalLib();
+async function cleanProductPhoto(file, onProgress, attempt){
   let input = file;
-  try{ input = await scaledPhotoBlob(file, 1280, 'image/jpeg', 0.9); }catch(_){}
-  const cut = await removeBackground(input, {
-    model: 'isnet_quint8', device: 'cpu',
-    output: {format:'image/png', type:'foreground'},
-    progress: (key, current, total) => { if (onProgress) onProgress(key, current, total); }
-  });
-  return polishCutout(cut);
+  try{ input = await scaledPhotoBlob(file, attempt > 0 ? 768 : 1024, 'image/jpeg', 0.9); }catch(_){}
+  const engines = [removeBgRmbg, removeBgImgly];
+  let lastError = null;
+  for (let i = 0; i < engines.length; i++){
+    try{
+      const cut = await engines[i](input, onProgress);
+      return await polishCutout(cut);
+    }catch(err){
+      lastError = err;
+      if (i + 1 < engines.length && onProgress) onProgress('retry-engine', 0, 0);
+    }
+  }
+  throw lastError || new Error('bg-engine');
 }
 function askPhotoBackgroundChoice(file, index, total){
   return new Promise(resolve => {
     const originalUrl = URL.createObjectURL(file);
-    let cleanUrl = '', cleanResult = null, settled = false;
+    let cleanUrl = '', cleanResult = null, settled = false, bgAttempt = 0;
     const overlay = document.createElement('div');
     overlay.className = 'bg-choice-overlay';
     overlay.setAttribute('role', 'dialog');
@@ -923,13 +1009,17 @@ function askPhotoBackgroundChoice(file, index, total){
             if (text) text.textContent = String(key).startsWith('fetch')
               ? 'ننزّل أداة الإزالة لأول مرة (' + pct + '٪) — بعدها تصير أسرع…'
               : 'نزيل الخلفية على جهازك (' + pct + '٪)…';
+          }else if (text){
+            text.textContent = key === 'retry-engine'
+              ? 'تعذّرت الطريقة الأولى، نجرّب طريقة ثانية على جهازك…'
+              : 'نزيل الخلفية على جهازك، قد تأخذ العملية ثوانٍ… لا تغلق التطبيق';
           }
-        });
+        }, bgAttempt);
         if (fill) fill.style.width = '100%';
         cleanUrl = URL.createObjectURL(cleanResult.blob);
         showCompare(applyAll);
-      }catch(_){
-        showError(applyAll);
+      }catch(err){
+        showError(applyAll, err);
       }
     }
     function showCompare(applyAll){
@@ -947,17 +1037,25 @@ function askPhotoBackgroundChoice(file, index, total){
       overlay.querySelector('#bg-accept').onclick = () => finish({kind:'clean', applyAll, ...cleanResult});
       overlay.querySelector('#bg-use-original').onclick = () => finish({kind:'original', applyAll:false});
     }
-    function showError(applyAll){
+    function showError(applyAll, err){
+      const reasons = {
+        download: 'السبب: تعذّر تنزيل أداة الإزالة. تحقق من الاتصال وجرّب على الواي فاي، فالتنزيل يحدث أول مرة فقط.',
+        memory: 'السبب: ذاكرة الجهاز لم تكفِ لهذه الصورة. إعادة المحاولة تصغّر الصورة أكثر قبل المعالجة.',
+        timeout: 'السبب: العملية أخذت وقتًا أطول من المعتاد على هذا الجهاز. إعادة المحاولة تصغّر الصورة أكثر.',
+        subject: 'السبب: لم نتمكن من تمييز المنتج عن الخلفية بوضوح. جرّب صورة يكون فيها المنتج قريبًا ويملأ الإطار.',
+        engine: 'السبب: تعذّر تشغيل أداة الإزالة على هذا المتصفح هذه المرة. إعادة المحاولة تبدأ من جديد بصورة أصغر.'
+      };
+      const reasonText = reasons[bgErrorReason(err)] || reasons.engine;
       overlay.innerHTML = `<div class="bg-choice-sheet">
         <div class="bg-choice-count">صورة ${index + 1} من ${total}</div>
         <h3>تعذّرت إزالة الخلفية هذه المرة</h3>
         <div class="bg-choice-preview"><img src="${originalUrl}" alt="صورة منتجك"></div>
-        <p class="bg-choice-note">قد يكون السبب الاتصال أو صعوبة تمييز المنتج عن الخلفية. جرّب صورة يكون فيها المنتج قريبًا ويملأ الإطار، أو استخدم الأصلية.</p>
+        <p class="bg-choice-note">${reasonText} أو استخدم الأصلية كما هي.</p>
         <button type="button" class="bg-choice-primary" id="bg-retry">إعادة المحاولة</button>
         <button type="button" class="bg-choice-ghost" id="bg-use-original">استخدام الأصلية كما هي</button>
         <button type="button" class="bg-choice-skip" id="bg-skip">إلغاء هذه الصورة</button>
       </div>`;
-      overlay.querySelector('#bg-retry').onclick = () => showProcessing(applyAll);
+      overlay.querySelector('#bg-retry').onclick = () => { bgAttempt++; bgSegmenterPromise = null; bgRemovalLibPromise = null; showProcessing(applyAll); };
       overlay.querySelector('#bg-use-original').onclick = () => finish({kind:'original', applyAll:false});
       overlay.querySelector('#bg-skip').onclick = () => finish({kind:'skip', applyAll:false});
     }
@@ -2014,7 +2112,7 @@ function escapeHtml(s){ const d=document.createElement('div'); d.textContent = s
 
 if ('serviceWorker' in navigator) window.addEventListener('load', async () => {
   try {
-    const reg = await navigator.serviceWorker.register('./sw.js?v=6.8.0', {scope:'./', updateViaCache:'none'});
+    const reg = await navigator.serviceWorker.register('./sw.js?v=6.9.0', {scope:'./', updateViaCache:'none'});
     await reg.update();
     const activateUpdate = worker => {
       if (worker && worker.state === 'installed' && navigator.serviceWorker.controller) worker.postMessage({type:'SKIP_WAITING'});
@@ -2026,7 +2124,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', async () => {
       if (worker) worker.addEventListener('statechange', () => activateUpdate(worker));
     });
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      const key='badilni-pwa-reloaded-6.8.0';
+      const key='badilni-pwa-reloaded-6.9.0';
       if (!sessionStorage.getItem(key)){ sessionStorage.setItem(key,'1'); location.reload(); }
     });
   } catch (_) {}
