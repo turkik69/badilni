@@ -246,13 +246,13 @@
   .intro-card{background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:20px;}
   .intro-card p{font-size:13.5px; color:var(--ink); line-height:1.85; margin:0;}
 </style>
-<link rel="manifest" href="manifest.webmanifest?v=6.6.0">
+<link rel="manifest" href="manifest.webmanifest?v=6.7.0">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="stylesheet" href="theme-v3.css?v=6.6.0">
-<link rel="stylesheet" href="identity-v4.css?v=6.6.0">
-<link rel="stylesheet" href="identity-v6.css?v=6.6.0">
-<script src="push.js?v=6.6.0"></script>
+<link rel="stylesheet" href="theme-v3.css?v=6.7.0">
+<link rel="stylesheet" href="identity-v4.css?v=6.7.0">
+<link rel="stylesheet" href="identity-v6.css?v=6.7.0">
+<script src="push.js?v=6.7.0"></script>
 </head>
 <body>
 <div id="frame"><div class="splash" role="status" aria-label="بادلني"><div class="splash-logo"><span class="splash-glow"></span><span class="splash-orbit"></span><svg class="splash-swap" viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><g class="splash-arrow splash-arrow-a"><path d="M27 43h57"/><path d="m68 28 17 15-17 15"/></g><g class="splash-arrow splash-arrow-b"><path d="M93 77H36"/><path d="m52 62-17 15 17 15"/></g><circle class="splash-dot" cx="60" cy="60" r="4.5"/></svg></div><div class="word">بادلني</div><div class="splash-tag">بادِل ما عندك بما تحتاج</div><span class="splash-bar"><i></i></span></div></div>
@@ -392,7 +392,7 @@ let state = {
   viewingItem:null, offerPicking:false, lightboxUrl:null,
   quickOfferOpen:false,
   balance:0, ledger:[],
-  newPhotoUrl:null, uploading:false, selectedCat:null,
+  newPhotos:[], uploading:false, lightboxPhotos:[], lightboxIndex:0, detailPhotoIndex:0, selectedCat:null,
   addDraft:{title:'',description:'',condition:'good',wantsCategory:'',wantsDescription:'',acceptsPoints:true,details:{}}, addStep:0, scrollPositions:{},
   editingItemId:null, browseCategory:'all', browseSubtype:'all', browseSearch:'', browseSort:'newest', browseCondition:'all',
   activeDeal:null, dealMessages:[], dealChannel:null, myRating:0,
@@ -738,20 +738,47 @@ async function loadWallet(){
 }
 
 /* ================= ADD ITEM ================= */
-async function handlePhotoSelect(e){
-  const file = e.target.files[0];
-  if (!file) return;
-  state.uploading = true; render();
+const MAX_ITEM_PHOTOS = 6;
+async function compressItemPhoto(file){
   try{
-    const uid = state.session.user.id;
-    const path = `${uid}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.\-]/g,'_')}`;
-    const { error } = await sb.storage.from('item-photos').upload(path, file);
-    if (error) throw error;
-    const { data: pub } = sb.storage.from('item-photos').getPublicUrl(path);
-    state.newPhotoUrl = pub.publicUrl;
-  } catch(err){ alert('تعذّر رفع الصورة: ' + err.message); }
-  state.uploading = false; render();
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.82));
+    return blob && blob.size < file.size ? blob : (scale < 1 && blob ? blob : file);
+  }catch(_){ return file; }
 }
+async function handlePhotoSelect(e){
+  const files = [...(e.target.files || [])];
+  e.target.value = '';
+  if (!files.length) return;
+  const slots = MAX_ITEM_PHOTOS - state.newPhotos.length;
+  if (slots <= 0){ alert('وصلت للحد الأقصى: ' + MAX_ITEM_PHOTOS + ' صور للغرض'); return; }
+  const chosen = files.slice(0, slots);
+  if (files.length > slots) alert('يمكنك إضافة ' + MAX_ITEM_PHOTOS + ' صور كحد أقصى، أخذنا أول ' + slots + ' منها');
+  syncAddDraft();
+  state.uploading = true; render();
+  let failed = 0;
+  for (const file of chosen){
+    try{
+      const blob = await compressItemPhoto(file);
+      const uid = state.session.user.id;
+      const path = `${uid}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
+      const { error } = await sb.storage.from('item-photos').upload(path, blob, {contentType:'image/jpeg'});
+      if (error) throw error;
+      const { data: pub } = sb.storage.from('item-photos').getPublicUrl(path);
+      state.newPhotos.push(pub.publicUrl);
+    }catch(_){ failed++; }
+  }
+  state.uploading = false; render();
+  if (failed) alert('تعذّر رفع ' + failed + ' من الصور، تحقق من اتصالك وحاول مرة أخرى');
+}
+function removeNewPhoto(i){ syncAddDraft(); state.newPhotos.splice(i,1); render(); }
+function makeMainPhoto(i){ syncAddDraft(); const [u]=state.newPhotos.splice(i,1); state.newPhotos.unshift(u); render(); }
+function moveNewPhoto(i,dir){ syncAddDraft(); const j=i+dir; if(j<0||j>=state.newPhotos.length) return; [state.newPhotos[i],state.newPhotos[j]]=[state.newPhotos[j],state.newPhotos[i]]; render(); }
 function syncAddDraft(){
   const form = document.getElementById('add-form');
   if (!form) return;
@@ -797,7 +824,7 @@ async function handleAddItem(e){
     wants_description: d.wantsDescription.trim() || null,
     item_details: state.selectedCat in CATEGORY_SUBTYPES ? state.addDraft.details : {},
     accepts_points: d.acceptsPoints,
-    photos: state.newPhotoUrl ? [state.newPhotoUrl] : [],
+    photos: state.newPhotos.slice(0, MAX_ITEM_PHOTOS),
     status: 'available', visibility: 'public'
   };
   if (!payload.title || !payload.condition || (CATEGORY_SUBTYPES[state.selectedCat]?.length&&!d.details.subtype)){ alert('أكمل عنوان الغرض والتصنيف'); state.addStep=1;render();return; }
@@ -812,7 +839,7 @@ async function handleAddItem(e){
   }catch(err){ alert('تعذّر نشر الغرض، تحقق من اتصالك وحاول مرة أخرى'); return; }
   finally{ state.publishing = false; }
   const wasEditing = !!state.editingItemId;
-  state.newPhotoUrl = null; state.selectedCat = null; state.editingItemId = null; state.addStep=0;
+  state.newPhotos = []; state.selectedCat = null; state.editingItemId = null; state.addStep=0;
   state.addDraft = {title:'',description:'',condition:'good',wantsCategory:'',wantsDescription:'',acceptsPoints:true,details:{}};
   await goTo('mine', {force:true});
   alert(wasEditing?'تم حفظ تعديلات إعلانك ✅':'تم نشر غرضك بنجاح ✅ ستجده في أغراضي، وسنطابقك تلقائيًا مع من يريده.');
@@ -1030,7 +1057,7 @@ function editItem(id){
   state.editingItemId = id;
   state.addStep = 0;
   state.selectedCat = item.category_id;
-  state.newPhotoUrl = item.photos && item.photos[0] ? item.photos[0] : null;
+  state.newPhotos = (item.photos || []).filter(Boolean).slice(0, MAX_ITEM_PHOTOS);
   state.addDraft = {title:item.title||'', description:item.description||'', condition:item.condition||'good', wantsCategory:item.wants_category_id||'', wantsDescription:item.wants_description||'', acceptsPoints:item.accepts_points!==false,details:item.item_details||{}};
   state.viewingItem = null; state.view='add'; render();
 }
@@ -1169,13 +1196,17 @@ async function handleActionPasswordReset(e){
 function renderLightbox(){
   const existing = document.getElementById('lightbox-el');
   if (existing) existing.remove();
-  if (!state.lightboxUrl) return;
-  const imageUrl=safeImageUrl(state.lightboxUrl); if(!imageUrl)return;
-  document.body.insertAdjacentHTML('beforeend', `<div class="lightbox" id="lightbox-el"><span class="lb-close" id="lightbox-close">${icon('close',20,'#fff')}</span><img src="${imageUrl}"></div>`);
+  const photos = state.lightboxPhotos || [];
+  const imageUrl = safeImageUrl(photos[state.lightboxIndex]);
+  if (!imageUrl) return;
+  const nav = photos.length > 1 ? `<button type="button" class="lb-nav lb-prev" onclick="event.stopPropagation();stepLightbox(-1)" aria-label="الصورة السابقة">›</button><button type="button" class="lb-nav lb-next" onclick="event.stopPropagation();stepLightbox(1)" aria-label="الصورة التالية">‹</button><span class="lb-count">${state.lightboxIndex+1} / ${photos.length}</span>` : '';
+  document.body.insertAdjacentHTML('beforeend', `<div class="lightbox" id="lightbox-el"><span class="lb-close" id="lightbox-close">${icon('close',20,'#fff')}</span><img src="${imageUrl}" alt="صورة الغرض مكبرة">${nav}</div>`);
   document.getElementById('lightbox-el').addEventListener('click', closeLightbox);
 }
-function openLightbox(url){ state.lightboxUrl = safeImageUrl(url); renderLightbox(); }
-function closeLightbox(){ state.lightboxUrl = null; renderLightbox(); }
+function openLightbox(url){ state.lightboxPhotos = [safeImageUrl(url)].filter(Boolean); state.lightboxIndex = 0; renderLightbox(); }
+function openGalleryLightbox(i){ const it = state.viewingItem; state.lightboxPhotos = itemPhotos(it); state.lightboxIndex = Math.max(0, Math.min(i||0, state.lightboxPhotos.length-1)); renderLightbox(); }
+function stepLightbox(dir){ const n = state.lightboxPhotos.length; if(!n) return; state.lightboxIndex = (state.lightboxIndex + dir + n) % n; renderLightbox(); }
+function closeLightbox(){ state.lightboxPhotos = []; state.lightboxIndex = 0; renderLightbox(); }
 function renderDealMessagesOnly(){
   const el = document.getElementById('chat-msgs');
   if (!el) return;
@@ -1425,14 +1456,29 @@ function renderAdmin(){
     <div class="admin-items">${state.adminItems.length ? state.adminItems.map(item=>`<div class="admin-item">${itemPhoto(item)}<div><b>${escapeHtml(item.title)}</b><small>${catName(item.category_id)||'بدون فئة'} · ${(!item.status||item.status==='available')?'متاح':STATUS_LABEL[item.status]||item.status}</small></div><button onclick="deleteItem('${item.id}',true)">${icon('close',16)} حذف</button></div>`).join('') : '<div class="empty">لا توجد معروضات</div>'}</div>`;
 }
 
+function updateDetailCounter(track){
+  const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+  const photos = itemPhotos(state.viewingItem);
+  const idx = Math.max(0, Math.min(Math.abs(i), photos.length - 1));
+  if (idx === state.detailPhotoIndex) return;
+  state.detailPhotoIndex = idx;
+  const counter = document.getElementById('detail-photo-count');
+  if (counter) counter.textContent = '▣ ' + (idx+1) + ' / ' + photos.length;
+  document.querySelectorAll('#detail-dots i').forEach((d,j)=>d.classList.toggle('on', j===idx));
+  document.querySelectorAll('.detail-thumbs img').forEach((t,j)=>t.classList.toggle('on', j===idx));
+}
+function goDetailPhoto(i){
+  const track = document.getElementById('detail-track');
+  if (track) track.scrollTo({left: -i * track.clientWidth, behavior:'smooth'});
+}
 function renderItemDetail(){
   const it = state.viewingItem;
   if (!it) return '';
   const isMine = it.owner_id === state.session.user.id;
-  const detailPhotos = (it.photos||[]).map(u=>safeImageUrl(u)).filter(Boolean);
-  const detailPhoto = detailPhotos[0];
+  const detailPhotos = itemPhotos(it);
+  state.detailPhotoIndex = 0;
   let html = `
-    <div class="detail-gallery">${detailPhoto ? `<img class="detail-photo" id="detail-main-photo" src="${detailPhoto}" decoding="async" onclick="openLightbox(this.src)" alt="${escapeHtml(it.title||'صورة الغرض')}">` : `<div class="detail-photo-ph">${categoryMark(it.category_id)}</div>`}<div class="detail-overlay"><button type="button" class="round-btn" onclick="shareItem('${escapeHtml(it.title||'')}')" aria-label="مشاركة">${icon('share',17)}</button><button type="button" class="round-btn fav-btn2 ${isFav(it.id)?'on':''}" onclick="toggleFav(event,'${it.id}')" aria-label="مفضلة">${icon('heart',17)}</button></div>${detailPhotos.length?`<span class="photo-count">▣ 1 / ${detailPhotos.length}</span>`:''}<span class="barter-badge">للمبادلة</span>${detailPhotos.length>1?`<div class="detail-thumbs">${detailPhotos.map(u=>`<img src="${u}" loading="lazy" decoding="async" alt="صورة إضافية للغرض" onclick="document.getElementById('detail-main-photo').src=this.src">`).join('')}</div>`:''}</div>
+    <div class="detail-gallery">${detailPhotos.length ? `<div class="detail-track" id="detail-track" onscroll="updateDetailCounter(this)">${detailPhotos.map((u,i)=>`<div class="detail-slide"><img class="detail-photo" src="${u}" decoding="async" onclick="openGalleryLightbox(${i})" alt="${escapeHtml(it.title||'صورة الغرض')} — صورة ${i+1}"></div>`).join('')}</div>` : `<div class="detail-photo-ph">${categoryMark(it.category_id)}</div>`}<div class="detail-overlay"><button type="button" class="round-btn" onclick="shareItem('${escapeHtml(it.title||'')}')" aria-label="مشاركة">${icon('share',17)}</button><button type="button" class="round-btn fav-btn2 ${isFav(it.id)?'on':''}" onclick="toggleFav(event,'${it.id}')" aria-label="مفضلة">${icon('heart',17)}</button></div>${detailPhotos.length?`<span class="photo-count" id="detail-photo-count">▣ 1 / ${detailPhotos.length}</span>`:''}<span class="barter-badge">للمبادلة</span>${detailPhotos.length>1?`<div class="detail-dots" id="detail-dots">${detailPhotos.map((u,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}</div><div class="detail-thumbs">${detailPhotos.map((u,i)=>`<img src="${u}" loading="lazy" decoding="async" alt="صورة ${i+1} للغرض" class="${i===0?'on':''}" onclick="goDetailPhoto(${i})">`).join('')}</div>`:''}</div>
     <div class="detail-summary"><div class="detail-kicker">${categoryMark(it.category_id)} ${escapeHtml(catName(it.category_id)||'غرض')} <span>· ${listingDate(it)}</span></div><h2>${escapeHtml(it.title)}</h2><span class="cond">${COND_LABEL[it.condition]||'جيد'}</span>${typeSummary(it)?`<div class="listing-specs">${escapeHtml(typeSummary(it))}</div>`:''}</div>
     ${it.description ? `<section class="detail-section"><h3>تفاصيل الغرض</h3><p>${escapeHtml(it.description)}</p></section>` : ''}
     <section class="detail-section detail-exchange"><h3>${icon('swap',19)} صاحب الغرض يبحث عن</h3><div class="wants-chips">${it.wants_category_id?`<span class="wants-chip">${categoryMark(it.wants_category_id)} ${escapeHtml(catName(it.wants_category_id)||'')}</span>`:`<span class="wants-chip">مفتوح لجميع الفئات</span>`}${it.wants_description?`<span class="wants-chip coral">${escapeHtml(it.wants_description)}</span>`:''}${it.accepts_points!==false?`<span class="wants-chip">${icon('wallet',14)} يقبل نقاط فرق قيمة</span>`:''}</div><small>يمكنك تقديم عرض مبادلة من أي قسم، وصاحب الغرض يقرر قبوله.</small></section>
@@ -1489,12 +1535,13 @@ function listingDate(item){
   const date=new Date(item.created_at);
   return Number.isNaN(date.getTime())?'':`نُشر ${date.toLocaleDateString('ar-OM',{day:'numeric',month:'short'})}`;
 }
+function itemPhotos(it){ return ((it && it.photos) || []).map(u=>safeImageUrl(u)).filter(Boolean).slice(0, MAX_ITEM_PHOTOS); }
 function itemPhoto(it){
-  const url=safeImageUrl(it.photos && it.photos[0]);
-  if (url){
-    return `<img class="photo" src="${url}" loading="lazy" decoding="async" fetchpriority="low" alt="${escapeHtml(it.title||'صورة الغرض')}" onclick="event.stopPropagation(); openLightbox(this.src)">`;
+  const photos = itemPhotos(it);
+  if (photos.length){
+    return `<span class="item-photo-frame"><img class="photo" src="${photos[0]}" loading="lazy" decoding="async" fetchpriority="low" alt="${escapeHtml(it.title||'صورة الغرض')}" onclick="event.stopPropagation(); openLightbox(this.src)">${photos.length>1?`<span class="photo-multi" aria-label="${photos.length} صور">▣ ${photos.length}</span>`:''}</span>`;
   }
-  return `<div class="photo-ph photo-category">${categoryMark(it.category_id)}</div>`;
+  return `<span class="item-photo-frame"><span class="photo-ph photo-category">${categoryMark(it.category_id)}</span></span>`;
 }
 function listingCardHtml(it){
   return `<article class="item item-tap preview-card" onclick="openItemDetailById('${it.id}')">
@@ -1533,13 +1580,16 @@ function renderAddForm(){
     <div class="listing-progress" aria-label="تقدم نشر الإعلان">${steps.map((name,i)=>`<div class="${i===step?'current':i<step?'done':''}"><span>${i<step?icon('check',14):i+1}</span><b>${name}</b></div>`).join('')}</div>
     <form id="add-form">
       ${step===0?`<div class="form-section"><div class="sec-label">اختر القسم الأقرب لغرضك</div><div class="cat-grid">${catChips}</div><p class="form-tip">يمكنك تغييره قبل نشر الإعلان. لا يشترط أن يطابق القسم ما تريده بالمقابل.</p></div>`:''}
-      ${step===1?`<div class="form-section"><div class="sec-label">${icon('camera',17)} صورة الغرض</div><div class="photo-upload" id="photo-upload-box">${state.uploading?'جارٍ رفع الصورة...':state.newPhotoUrl?`<img src="${safeImageUrl(state.newPhotoUrl)}" alt="الصورة المختارة"><span>اضغط لتغيير الصورة</span>`:`${icon('camera',28)}<span>أضف صورة واضحة للغرض</span>`}</div><input type="file" id="photo-input" accept="image/*" style="display:none"></div>
+      ${step===1?`<div class="form-section"><div class="sec-label">${icon('camera',17)} صور الغرض <span class="photo-limit">${state.newPhotos.length} / ${MAX_ITEM_PHOTOS}</span></div>
+        <p class="form-tip">أضف حتى ${MAX_ITEM_PHOTOS} صور من زوايا مختلفة — أمامية وخلفية وقريبة لأي ملاحظة — حتى يستعرض المبادل غرضك من كل جانب. الصورة الأولى هي الرئيسية.</p>
+        <div class="photo-grid">${state.newPhotos.map((u,i)=>`<div class="photo-tile ${i===0?'main':''}"><img src="${safeImageUrl(u)}" alt="صورة ${i+1} للغرض">${i===0?'<span class="photo-main-badge">الرئيسية</span>':`<button type="button" class="photo-main-btn" onclick="makeMainPhoto(${i})">اجعلها الرئيسية</button>`}<button type="button" class="photo-remove" onclick="removeNewPhoto(${i})" aria-label="حذف الصورة">×</button><span class="photo-move"><button type="button" onclick="moveNewPhoto(${i},-1)" aria-label="تقديم الصورة">›</button><button type="button" onclick="moveNewPhoto(${i},1)" aria-label="تأخير الصورة">‹</button></span></div>`).join('')}${state.newPhotos.length<MAX_ITEM_PHOTOS?`<button type="button" class="photo-add-tile" id="photo-upload-box">${state.uploading?'جارٍ رفع الصور...':`${icon('camera',30)}<span>أضف صورًا</span><small>من عدة جوانب</small>`}</button>`:''}</div>
+        <input type="file" id="photo-input" accept="image/*" multiple style="display:none"></div>
         <div class="form-section"><div class="sec-label">${icon('box',17)} معلومات الغرض</div><div class="field"><label for="f-title">عنوان الغرض</label><input id="f-title" required maxlength="100" value="${escapeHtml(d.title)}" placeholder="مثال: ساعة ذكية بحالة ممتازة"></div>
         ${subtypeForm?`<div class="catalog-fields"><h3>${categoryMark(state.selectedCat)} ${escapeHtml(catName(state.selectedCat)||'تفاصيل الغرض')}</h3>${subtypeForm}</div>`:''}
         <div class="field"><label for="f-cond">الحالة</label><select id="f-cond"><option value="new" ${d.condition==='new'?'selected':''}>جديد</option><option value="like_new" ${d.condition==='like_new'?'selected':''}>كالجديد</option><option value="good" ${d.condition==='good'?'selected':''}>جيد</option><option value="fair" ${d.condition==='fair'?'selected':''}>مقبول</option></select></div>
         <div class="field"><label for="f-desc">وصف الغرض (اختياري)</label><textarea id="f-desc" maxlength="1000" placeholder="أهم المواصفات، ما يشمله الغرض، وأي ملاحظات على حالته">${escapeHtml(d.description)}</textarea></div></div>`:''}
       ${step===2?`<div class="form-section"><div class="sec-label">${icon('swap',17)} ما الذي ترغب في مبادلته به؟</div><p class="form-tip">اختيارك يوضح رغبتك، ويمكنك استقبال عروض من أي فئة.</p><div class="field"><label for="f-wants-cat">فئة تفضلها (اختياري)</label><select id="f-wants-cat"><option value="" ${!d.wantsCategory?'selected':''}>مفتوح لجميع الفئات</option>${wantsOptions}</select></div><div class="field"><label for="f-wants-desc">تفاصيل ما تبحث عنه (اختياري)</label><textarea id="f-wants-desc" maxlength="500" placeholder="مثال: سماعة لاسلكية بحالة جيدة، أو أي عرض مناسب">${escapeHtml(d.wantsDescription)}</textarea></div><label class="check-row"><input type="checkbox" id="f-points" ${d.acceptsPoints?'checked':''}> أقبل التفاوض على فارق نقاط عند الحاجة</label></div>`:''}
-      ${step===3?`<div class="listing-preview"><div class="preview-label">معاينة الإعلان</div><div class="preview-image">${state.newPhotoUrl?`<img src="${safeImageUrl(state.newPhotoUrl)}" alt="صورة غرضك">`:categoryMark(state.selectedCat)}</div><div class="preview-body"><span class="barter-badge">للمبادلة</span><h3>${escapeHtml(d.title)}</h3><p>${escapeHtml(catName(state.selectedCat)||'غرض')} · ${COND_LABEL[d.condition]||'جيد'}</p>${typeSummary({item_details:d.details})?`<p>${escapeHtml(typeSummary({item_details:d.details}))}</p>`:''}${d.description?`<p>${escapeHtml(d.description)}</p>`:''}<div class="preview-wants">${icon('swap',16)} بالمقابل: ${escapeHtml([catName(d.wantsCategory),d.wantsDescription].filter(Boolean).join(' · ')||'مفتوح للعروض')}</div></div></div><p class="form-tip">إذا أردت تغيير شيء، ارجع إلى الخطوة السابقة. سينشر الإعلان عند الضغط على الزر أدناه.</p>`:''}
+      ${step===3?`<div class="listing-preview"><div class="preview-label">معاينة الإعلان</div><div class="preview-image">${state.newPhotos.length?`<img src="${safeImageUrl(state.newPhotos[0])}" alt="صورة غرضك">${state.newPhotos.length>1?`<span class="photo-multi">▣ ${state.newPhotos.length}</span>`:''}`:categoryMark(state.selectedCat)}</div>${state.newPhotos.length>1?`<div class="preview-thumbs">${state.newPhotos.map(u=>`<img src="${safeImageUrl(u)}" alt="صورة إضافية لغرضك">`).join('')}</div>`:'' }<div class="preview-body"><span class="barter-badge">للمبادلة</span><h3>${escapeHtml(d.title)}</h3><p>${escapeHtml(catName(state.selectedCat)||'غرض')} · ${COND_LABEL[d.condition]||'جيد'}</p>${typeSummary({item_details:d.details})?`<p>${escapeHtml(typeSummary({item_details:d.details}))}</p>`:''}${d.description?`<p>${escapeHtml(d.description)}</p>`:''}<div class="preview-wants">${icon('swap',16)} بالمقابل: ${escapeHtml([catName(d.wantsCategory),d.wantsDescription].filter(Boolean).join(' · ')||'مفتوح للعروض')}</div></div></div><p class="form-tip">إذا أردت تغيير شيء، ارجع إلى الخطوة السابقة. سينشر الإعلان عند الضغط على الزر أدناه.</p>`:''}
       <div class="listing-form-actions">${step>0?`<button class="btn ghost" type="button" onclick="goAddStep(${step-1})">السابق</button>`:''}${step<3?`<button class="btn gold" type="button" onclick="goAddStep(${step+1})">متابعة ${icon('back',17)}</button>`:`<button class="btn gold" type="submit" ${state.uploading||state.publishing?'disabled':''}>${icon(state.editingItemId?'check':'plus',18)} ${state.publishing?'جارٍ النشر...':state.editingItemId?'حفظ التعديلات':'نشر الغرض'}</button>`}</div>
     </form>`;
 }
@@ -1575,8 +1625,8 @@ function renderMine(){
 
 const COND_SCORE = {new:4, like_new:3, good:2, fair:1};
 function matchPhotoHtml(it){
-  const url=safeImageUrl(it && it.photos && it.photos[0]);
-  if (url) return `<img class="match-photo" src="${url}" loading="lazy" decoding="async" alt="${escapeHtml(it.title||'صورة الغرض')}">`;
+  const photos=itemPhotos(it); const url=photos[0];
+  if (url) return `<img class="match-photo" src="${url}" loading="lazy" decoding="async" alt="${escapeHtml(it.title||'صورة الغرض')}">${photos.length>1?`<span class="photo-multi">▣ ${photos.length}</span>`:''}`;
   return `<div class="match-photo match-photo-ph">${categoryMark(it && it.category_id)}</div>`;
 }
 function balanceBarHtml(myItem, otherItem){
@@ -1726,12 +1776,12 @@ function attachShellEvents(){
   const chatMsgs = document.getElementById('chat-msgs'); if (chatMsgs) chatMsgs.scrollTop = chatMsgs.scrollHeight;
 }
 
-function safeImageUrl(value){const url=String(value||'');return /^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(url)&&url.length<=900000?url:'';}
+function safeImageUrl(value){const url=String(value||'').trim();if(/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(url)&&url.length<=900000)return url;return /^https:\/\/[^\s"'<>]+$/i.test(url)?url:'';}
 function escapeHtml(s){ const d=document.createElement('div'); d.textContent = s||''; return d.innerHTML; }
 
 if ('serviceWorker' in navigator) window.addEventListener('load', async () => {
   try {
-    const reg = await navigator.serviceWorker.register('./sw.js?v=6.6.0', {scope:'./', updateViaCache:'none'});
+    const reg = await navigator.serviceWorker.register('./sw.js?v=6.7.0', {scope:'./', updateViaCache:'none'});
     await reg.update();
     const activateUpdate = worker => {
       if (worker && worker.state === 'installed' && navigator.serviceWorker.controller) worker.postMessage({type:'SKIP_WAITING'});
@@ -1743,7 +1793,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', async () => {
       if (worker) worker.addEventListener('statechange', () => activateUpdate(worker));
     });
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      const key='badilni-pwa-reloaded-6.6.0';
+      const key='badilni-pwa-reloaded-6.7.0';
       if (!sessionStorage.getItem(key)){ sessionStorage.setItem(key,'1'); location.reload(); }
     });
   } catch (_) {}
