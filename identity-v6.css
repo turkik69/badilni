@@ -99,3 +99,120 @@ nav.tabbar button:active .nav-icon{transform:scale(.9)}
   main.page-enter,.browse-grid .item,.match-card,.form-section,.empty-state,.how-step,.bubble,.sk{animation:none!important}
   .btn,.cat-rail-btn,nav.tabbar button .nav-icon{transition:none}
 }
+
+/* ===== v6.1 — living splash, bigger unified icons, tab bar glued to bottom ===== */
+
+/* Frame fills the real screen; tab bar is last in the flex column and its
+   own background runs to the physical bottom (safe-area only, no doubling). */
+html,body{height:100%}
+body{height:100dvh}
+#frame{height:100dvh;min-height:100dvh}
+@media (max-width:759px){
+  html.installed-app,html.installed-app body{height:var(--installed-screen-height,100lvh)}
+  html.installed-app #frame{height:var(--installed-screen-height,100lvh);min-height:0}
+  html.installed-app body{background:#fffdf8}
+}
+main{flex:1;min-height:0}
+nav.tabbar{
+  flex:none;margin-top:auto;position:relative;z-index:6;width:100%;
+  padding:10px 8px max(10px,env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,#fffefb,#fff8ec);
+  border-top:1px solid #eadfc9;border-bottom:0;border-radius:26px 26px 0 0;
+  box-shadow:0 -14px 34px rgba(8,63,77,.14);
+}
+html.installed-app nav.tabbar{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+html.installed-app nav.tabbar::after{display:none;content:none}
+nav.tabbar button{gap:5px;font-size:12.5px;font-weight:900;color:#5d726e;padding:2px 0 0}
+nav.tabbar button .tab-ic-wrap{width:60px;height:40px;opacity:1;display:grid;place-items:center}
+nav.tabbar button .nav-icon{
+  width:58px;height:38px;border-radius:99px;display:grid;place-items:center;
+  background:#eef3ec;color:#47665f;box-shadow:inset 0 0 0 1px #e3ead9;
+  transition:background .22s,color .22s,transform .22s var(--ease),box-shadow .22s;
+}
+nav.tabbar .nav-icon svg{width:28px;height:28px;stroke-width:2.35}
+nav.tabbar button.active{color:#d94f3d}
+nav.tabbar button.active .nav-icon{
+  background:linear-gradient(145deg,#12808a,#083f4d);color:#fff;
+  transform:translateY(-3px);box-shadow:0 10px 22px rgba(8,63,77,.32);
+}
+nav.tabbar button[data-v="add"] .tab-ic-wrap{width:64px;height:40px;margin-top:-24px}
+nav.tabbar button[data-v="add"] .nav-icon{
+  flex:none;width:62px;height:62px;border-radius:50%;border:4px solid #fffdf8;
+  background:linear-gradient(145deg,#ff8a6b,#f0644f);color:#fff;
+  box-shadow:0 14px 30px rgba(240,100,79,.45);
+}
+nav.tabbar button[data-v="add"] .nav-icon svg{width:30px;height:30px;stroke-width:2.6}
+nav.tabbar button[data-v="add"].active .nav-icon{background:linear-gradient(145deg,#ff8a6b,#d94f3d);transform:translateY(-3px)}
+
+/* Bigger, clearer icons everywhere — one stroke style, no pale mini glyphs */
+header.topbar .icon-btn,header.topbar .avatar-btn,header.topbar .back{width:48px;height:48px}
+header.topbar .icon-btn svg,header.topbar .avatar-btn svg,header.topbar .back svg{width:27px;height:27px;stroke-width:2.3}
+.btn svg,.empty-cta svg,.match-cta svg{width:22px;height:22px;stroke-width:2.3}
+.cat-rail-btn{width:98px;padding:16px 6px 13px;gap:9px;border-radius:20px}
+.cat-rail-btn svg{width:36px;height:36px;stroke-width:2.1}
+.cat-rail-btn b{font-size:13.5px}
+.category-tiles button.category-theme{flex-basis:110px;min-height:116px;padding:12px 6px 10px;gap:6px;border-radius:19px}
+.category-tiles button.category-theme .category-art{width:80px;height:63px}
+.category-tiles .category-art-all{width:62px!important;height:62px!important;border-radius:18px}
+.category-tiles .category-art-all svg{width:34px;height:34px}
+.category-tiles b{font-size:13.5px}
+.cat-grid .cat-chip .em{width:56px;height:56px;border-radius:17px}
+.cat-grid .cat-chip .em svg{width:32px;height:32px}
+.market-entry-grid .market-entry-icon{width:56px;height:56px;border-radius:18px}
+.market-entry-grid .market-entry-icon svg{width:32px;height:32px}
+.empty-ic{width:90px;height:90px;border-radius:28px}
+.empty-ic svg{width:44px;height:44px;stroke-width:2}
+.how-step span{width:58px;height:58px;border-radius:19px}
+.how-step span svg{width:31px;height:31px}
+.safety-ic{width:58px;height:58px;border-radius:19px}
+.safety-ic svg{width:31px;height:31px}
+.trust-card .trust-ic{width:54px;height:54px;border-radius:17px}
+.trust-card .trust-ic svg{width:29px;height:29px}
+.profile-links button>span:first-child,.profile-links a>span:first-child{width:50px;height:50px;border-radius:16px}
+.profile-links button>span:first-child svg,.profile-links a>span:first-child svg{width:27px;height:27px}
+.notification-row>span{width:46px;height:46px;border-radius:15px}
+.notification-row>span svg{width:25px;height:25px}
+.fav-btn{width:42px;height:42px}
+.fav-btn svg{width:23px;height:23px}
+.round-btn{width:48px;height:48px}
+.round-btn svg{width:25px;height:25px}
+.home-search .ph-filter svg,.home-search .ph-go svg,.browse-search button svg{width:25px;height:25px}
+.preview-card .listing-card-actions .message svg{width:24px;height:24px}
+.profile-activity-grid button span{width:48px;height:48px;border-radius:15px}
+.profile-activity-grid button span svg{width:27px;height:27px}
+
+/* ===== Splash: two swap arrows orbiting into each other's place ===== */
+.splash{
+  height:100%;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  position:relative;overflow:hidden;color:#fffdf8;text-align:center;padding:24px;
+  background:
+    radial-gradient(circle at 50% 34%,rgba(255,138,107,.34),transparent 34%),
+    radial-gradient(circle at 85% 90%,rgba(18,128,138,.5),transparent 45%),
+    linear-gradient(165deg,#0e6a72,#083f4d 58%,#062e3a);
+  transition:opacity .3s ease,transform .3s ease;
+}
+.splash::before{display:none}
+.splash.splash-out{opacity:0;transform:scale(1.04)}
+.splash-logo{position:relative;width:178px;height:178px;display:grid;place-items:center;animation:splashIn .7s var(--ease) both}
+.splash-glow{position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle,rgba(255,138,107,.5),rgba(18,128,138,.18) 55%,transparent 72%);filter:blur(14px);animation:splashGlow 2.8s ease-in-out infinite}
+.splash-orbit{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(255,227,217,.45);animation:splashOrbit 9s linear infinite}
+.splash-orbit::after{content:"";position:absolute;top:-6px;right:50%;width:11px;height:11px;border-radius:50%;background:#ff8a6b;box-shadow:0 0 16px rgba(255,138,107,.9)}
+.splash-swap{position:relative;width:142px;height:142px;transform-origin:50% 50%;animation:splashSwap 2.8s cubic-bezier(.45,0,.2,1) infinite;filter:drop-shadow(0 12px 26px rgba(6,46,58,.45))}
+.splash-arrow{stroke-width:10}
+.splash-arrow-a{stroke:#ff8a6b}
+.splash-arrow-b{stroke:#ffe3d9}
+.splash-dot{fill:#fffdf8;stroke:none}
+@keyframes splashSwap{0%{transform:rotate(0)}38%{transform:rotate(180deg)}52%{transform:rotate(180deg)}90%,100%{transform:rotate(360deg)}}
+@keyframes splashOrbit{to{transform:rotate(-360deg)}}
+@keyframes splashGlow{0%,100%{opacity:.65;transform:scale(.94)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes splashIn{from{opacity:0;transform:translateY(18px) scale(.9)}to{opacity:1;transform:none}}
+.splash .word{position:relative;font-size:42px;font-weight:900;letter-spacing:-.5px;color:#fffdf8;line-height:1.2;animation:splashIn .55s var(--ease) both}
+.splash-tag{position:relative;font-size:15px;font-weight:700;color:#ffe3d9;animation:splashIn .55s .1s var(--ease) both}
+.splash-bar{position:relative;width:118px;height:5px;border-radius:99px;background:rgba(255,253,248,.2);overflow:hidden;margin-top:10px}
+.splash-bar i{display:block;height:100%;width:45%;border-radius:99px;background:linear-gradient(90deg,#ff8a6b,#ffe3d9);animation:splashBar 1.15s ease-in-out infinite}
+@keyframes splashBar{0%{transform:translateX(130%)}100%{transform:translateX(-260%)}}
+@media (prefers-reduced-motion:reduce){
+  .splash-logo,.splash .word,.splash-tag{animation:none}
+  .splash-swap,.splash-orbit,.splash-glow,.splash-bar i{animation:none}
+  .splash{transition:none}
+}
