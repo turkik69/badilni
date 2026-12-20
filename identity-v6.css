@@ -319,3 +319,21 @@ main{overscroll-behavior:contain}
     background:linear-gradient(180deg,rgba(244,247,249,0),#f4f7f9 38%);
   }
 }
+
+
+/* ===== v6.5.0 — clean status-bar zone, no foggy gradient =====
+   The pale haze behind the clock/network icons was the diagonal header
+   gradients (light petrol #0e6a72 at the top fading to #083f4d) plus radial
+   glows in the splash/auth panels. The whole top zone is now one solid
+   petrol, matching theme-color, extending seamlessly behind the status bar
+   on every page, the dashboard hero, login and splash. */
+html{background:#083f4d}
+header.topbar,header.topbar-dashboard{
+  background:#083f4d!important;background-image:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  filter:none!important;box-shadow:none;border-bottom:0;
+}
+.preview-home-head{background:#083f4d;background-image:none;box-shadow:none}
+.preview-home-head::after{display:none;content:none}
+.auth-brand-panel{background:#083f4d!important;background-image:none!important;box-shadow:none}
+.splash{background:#083f4d;background-image:none}

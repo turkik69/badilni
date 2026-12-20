@@ -1,4 +1,4 @@
-const CACHE = 'badilni-v6.4.1-support-email';
+const CACHE = 'badilni-v6.5.0-clean-topbar';
 const ASSETS = ['./', './index.html', './secure-store.js', './push-config.js', './push.js', './theme-v3.css', './identity-v4.css', './identity-v6.css', './support.html', './category-products.webp', './privacy.html', './terms.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 try {
