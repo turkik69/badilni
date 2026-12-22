@@ -445,3 +445,29 @@ header.topbar,header.topbar-dashboard{
     left:0;right:0;height:220px;background:#fff8ec;pointer-events:none;
   }
 }
+
+/* ===== v6.9.2 — tab bar in flow on the physical bottom =====
+   v6.9.1 lowered the fixed tab bar by calc(100lvh - installed height),
+   but on Turki's iPhone 100lvh already equals the full screen height
+   while the fixed bar anchors to the shortened layout viewport
+   (black-translucent bug: 893pt viewport on a 956pt screen), so the
+   offset computed to 0 and nothing moved; the bar's ::after also
+   cannot paint below the viewport edge, leaving the white strip.
+   Root fix: the tab bar leaves position:fixed and becomes the last
+   flex item of #frame, whose height is the true physical screen
+   height (JS now adds the top safe-area inset back when iOS reports
+   a shortened viewport/screen). In-flow content paints into the
+   strip below the viewport, so the bar sits on the physical bottom
+   with safe-area padding only. Main no longer needs 124px clearance
+   for a fixed bar; the add-item «متابعة» actions stay in flow above
+   the bar and tappable. Fixed overlays stretch over the strip too. */
+@media (max-width:759px){
+  nav.tabbar{position:relative;left:auto;right:auto;bottom:auto;flex:none;margin-top:auto}
+  nav.tabbar::after{content:none;display:none}
+  html.installed-app nav.tabbar{bottom:auto;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+  html.installed-app nav.tabbar::after{content:none;display:none}
+  main{padding-bottom:24px}
+  html.installed-app main{padding-bottom:24px}
+  html.installed-app .bg-choice-overlay{bottom:calc(-1 * var(--viewport-gap,0px))}
+  html.installed-app .lightbox{bottom:calc(-1 * var(--viewport-gap,0px))}
+}
