@@ -1,6 +1,28 @@
 {
   "rules": {
     ".read": false,
-    ".write": false
+    ".write": false,
+    "badilni": { ".read": false, ".write": false },
+    "badilniPushTokens": { ".read": false, ".write": false },
+    "badilniPushDispatch": { ".read": false, ".write": false },
+    "announcements": { ".read": true, ".write": true },
+    "uclResultsSync": { ".read": true, ".write": true },
+    "gulfCup27PushAlerts": { ".read": true, ".write": true },
+    "uclPushDispatch": { ".read": true, ".write": true },
+    "gulfCup27NewsState": { ".read": true, ".write": true },
+    "gulfCup27Predictions": { ".read": true, ".write": true },
+    "gulfCup27ResultsSync": { ".read": true, ".write": true },
+    "uclResults": { ".read": true, ".write": true },
+    "users": { ".read": true, ".write": true },
+    "gulfCup27News": { ".read": true, ".write": true },
+    "gulfCup27Results": { ".read": true, ".write": true },
+    "uclRoundNewsArchive": { ".read": true, ".write": true },
+    "uclAutoRoundNews": { ".read": true, ".write": true },
+    "results": { ".read": true, ".write": true },
+    "fantasyTeams": { ".read": true, ".write": true },
+    "uclPredictions": { ".read": true, ".write": true },
+    "uclPredictionAlerts": { ".read": true, ".write": true },
+    "uclPushTokens": { ".read": true, ".write": true },
+    "gulfCup27Archive": { ".read": true, ".write": true }
   }
 }
