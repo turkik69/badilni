@@ -425,3 +425,23 @@ header.topbar,header.topbar-dashboard{
 .bg-choice-bar{height:10px;border-radius:999px;background:#e7f3ef;overflow:hidden;margin-bottom:10px}
 .bg-choice-bar i{display:block;height:100%;width:4%;border-radius:999px;background:linear-gradient(90deg,#0c5a63,#f0644f);transition:width .3s ease}
 @media (prefers-reduced-motion:reduce){.bg-choice-sheet{animation:none}.bg-choice-bar i{transition:none}}
+
+/* ===== v6.9.1 — tab bar on the physical bottom, screen complete =====
+   On Turki's iPhone the installed viewport is shorter than the physical
+   screen, so a tab bar fixed to bottom:0 floated above a tall white gap,
+   and the installed-app rule above also disabled the bar's background
+   extension (::after display:none won on specificity). Lower the bar by
+   exactly the excluded strip (installed height minus large viewport,
+   never positive) so it sits on the physical bottom with safe-area
+   padding only, and restore the background extension as paint insurance
+   below it. No white gap, screen complete. */
+@media (max-width:759px){
+  html.installed-app nav.tabbar{
+    bottom:min(0px,calc(100lvh - var(--installed-screen-height,100lvh)));
+    padding-bottom:max(10px,env(safe-area-inset-bottom));
+  }
+  html.installed-app nav.tabbar::after{
+    content:"";display:block;position:absolute;top:calc(100% - 1px);
+    left:0;right:0;height:220px;background:#fff8ec;pointer-events:none;
+  }
+}
