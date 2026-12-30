@@ -12,13 +12,13 @@
     "test": "node tests/multi-user.test.js && node tests/security-contract.test.js && node tests/listing-flow.test.js"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.5.0",
+    "@capacitor/cli": "^8.6.0",
     "wrangler": "^4.38.0"
   },
   "dependencies": {
-    "@capacitor/android": "^8.5.0",
-    "@capacitor/core": "^8.5.0",
-    "@capacitor/ios": "^8.5.0",
+    "@capacitor/android": "^8.6.0",
+    "@capacitor/core": "^8.6.0",
+    "@capacitor/ios": "^8.6.0",
     "@capacitor/push-notifications": "^8.0.0"
   }
 }

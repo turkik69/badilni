@@ -4,6 +4,11 @@
 - الفئة: Shopping (تسوق) / Lifestyle
 - بريد الدعم: support@byyassmin.com
 - الخصوصية: https://byyassmin.com/badilni/privacy.html
+- حذف الحساب (رابط خارجي لـGoogle Play): https://byyassmin.com/badilni/delete-account.html
+- اسم الحزمة (Android): com.byyassmin.badilni
+- اسم Google Play: «بادلني — منصة المبادلة» (22 حرفًا، بلا إيموجي)
+- الوصف القصير (Google Play، ≤80 حرفًا): بادل أغراضك مع آخرين: مطابقة تلقائية، تفاوض آمن، ونقاط لفرق القيمة
+- جاهزية Google Play نقطة بنقطة + Data Safety + Content Rating: GOOGLE_PLAY_READINESS.md
 - الشروط: https://byyassmin.com/badilni/terms.html
 - الدعم: https://byyassmin.com/badilni/support.html
 - التصنيف العمري المقترح: 12+ (محتوى مستخدمين ومحادثات؛ التطبيق نفسه يشترط 13+ عند التسجيل)

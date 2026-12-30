@@ -1,4 +1,20 @@
-# بادلني — بناء iOS وTestFlight
+# بادلني — البناء الأصلي (Android وiOS)
+
+## Android وGoogle Play
+- المعرف: `com.byyassmin.badilni`، Target API 36 عبر Capacitor 8.6.
+- القالب: `native/ci/native-android.yml` — انسخه من واجهة GitHub إلى
+  `.github/workflows/native-android.yml` على main (الموصّل لا يكتب
+  workflows)، ثم Actions ← Android native build ← Run workflow.
+- التشغيل غير الموقّع ينتج APK تجريبيًا ويفحص Target API 36 والأذونات
+  والأيقونة واسم «بادلني». التشغيل الموقّع (`signed=true`) ينتج AAB
+  لرفعه إلى Play ويحتاج أسرار upload keystore الأربعة (ANDROID_*) في
+  GitHub Secrets؛ لا يُحفظ المفتاح في المستودع أبدًا.
+- إشعارات FCM الأصلية تحتاج تسجيل تطبيق Android في Firebase وسر
+  GOOGLE_SERVICES_JSON_BASE64؛ بدونها تعمل الإشعارات داخل التطبيق فقط.
+- حالة نقاط Google Play الـ15 وإجابات Data Safety/Content Rating
+  وخطوات تركي المتبقية: `GOOGLE_PLAY_READINESS.md` في جذر المستودع.
+
+## iOS وTestFlight
 
 - المعرف: `com.byyassmin.badilni` (من capacitor.config.json)
 - القالب: `native/ci/native-ios.yml`
